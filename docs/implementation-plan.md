@@ -221,6 +221,18 @@ Agreed on 2026-11-06, for wildcards, internal hostnames, edge nodes with port 80
 
 **Try it:** run BIND or PowerDNS next to Pebble with a TSIG key, add it as a provider with a challenge zone, and request `*.example.test` with `example.test`. Pebble issues one certificate for both; the renewal log shows the TXT record and how long it took to appear. Delete the TSIG key on the server and request another name: it fails with `dns.unauthorized`, and Pebble validates nothing. Apiary does create the order, since that's where the challenge token comes from, so it counts toward Let's Encrypt's new orders limit but not its failed validations limit.
 
+## 22. Protection
+
+Agreed on 2026-12-21, with everything built at once. See [architecture.md](architecture.md#protection).
+
+- Protection in the replicated state: the cluster's level, mode, Under attack and connection limits; project and route levels, modes and Under attack; a route's single protections, exceptions and extras; the deny list, rules, address lists and bans; and the upgrade marker. New state changes, so it needs `[StateSchema(n)]`.
+- The engine in `Datapoint.Apiary.Proxy/Protection`: plans compiled per route, the checks in order, counters in fixed tables, response hardening, the Blocked and Challenge pages, JA4 from the ClientHello, reverse DNS for search bots, the MMDB reader, address list downloads, path checks before routing, connection limits and the TLS policy.
+- Security events per replica, merged across replicas, and bans written in batches.
+- The actions, over the API and MCP, with their codes and audit entries; `apiary protection under-attack`; the `apiary.route.<name>.protection` label.
+- The Protection, What each level does, Security events, Bans and Rules pages, the Protection panels of projects and the route editor, and the banners, as the prototype shows them.
+
+**Try it:** with the local stack, `curl -i http://whoami.localhost/.env` answers 404 and `curl -i -A sqlmap http://whoami.localhost/` 403 with a reference, both in Security events. Request 31 missing pages in a minute and the address is banned on every route; lift it on Bans. Set the route to Off and both reach whoami. Turn on Under attack and open the route in a browser: the challenge page shows once, then the site.
+
 ## What you'll need to try it
 
 - **Milestones 0 to 2:** Docker on your machine.

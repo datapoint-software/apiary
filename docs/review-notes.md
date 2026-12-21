@@ -133,6 +133,21 @@ Confirmed by the team on 2026-11-03: the hand-written API client, reflection-bas
 - **Apiary's network is named `apiary`** (2026-11-05), not `apiary_apiary`, which Swarm made from the stack and network names. App stacks join it by name, so the name shouldn't depend on what Apiary's stack is called; a second Apiary stack on the same Swarm couldn't work anyway, since both would publish ports 80 and 443 on the edge nodes. Apiary's stack file still defines it, so removing that stack removes the network too. Existing clusters move in three deploys, rehearsed on a local Swarm: see [deploying.md](deploying.md#moving-to-the-apiary-network).
 - **Stacks share hostnames by path** (2026-11-05). An apply used to be refused when anything outside the stack used its hostname, which stopped two pipelines from deploying, say, a landing site at `/` and another site at `/docs` on one domain. It's now refused only when it clashes with a route or redirect outside the stack: the same hostname and path, or a redirect answering before a route. The code stays `route.hostInUse`, whose `host` now names the hostname and path.
 
+## Protection
+
+Agreed on 2026-12-21 from the prototype (variant A, levels). Variant B, one switch per scope with six category switches each having its own level, wasn't built: named levels are one click and easier to explain.
+
+- **Everything was built at once,** extras included, rather than in phases.
+- **The challenge page carries one script**, allowed by its hash, as the only exception to visitor pages without scripts.
+- **Under attack without a majority** is a per-replica CLI switch, not replicated.
+- **Operators can set Off**, audited and flagged; stack labels can't set Off, exceptions or extras.
+- **Agents may change protection over MCP**, since MCP is only reachable from trusted networks; the risk that remains is in risks.md.
+- **The data protection officer's approval is assumed** for the design, with clients made aware under Datapoint's existing terms and conditions; the sign-off is recorded before release.
+- **Bans are batched Raft entries**, not gossip between replicas. Signatures change only with releases. Countries come from MMDB files read by Apiary's own reader.
+- **Datacenter networks come from an address list** of that kind, since Apiary ships no data. Without one, the protection is unavailable and the UI says so.
+- **Kestrel's stream reset limit isn't a setting:** it's set by an `AppContext` switch read at start, so it stays Kestrel's.
+- **Performance, measured before building** on an M3 Pro with .NET 10 and YARP 2.3.0: Standard adds about 0.5 µs of CPU per ordinary request, Strict 0.8 µs and Under attack 1.2 µs, well under 1% of a core at 10,000 requests a second; memory is fixed at about 60 MB per replica. The rules that keep it so: plans compiled when the state changes, the route found once per request, cheapest checks first, no allocation, lock or I/O for an ordinary request, linear-time regular expressions, failure counters updated only on failures, precomputed blocked responses, grouped events in a bounded ring, slow work in the background, batched bans, and failing open. Repeat the measurements on a Linux edge node with TLS before release.
+
 ## Security findings to resolve before 1.0
 
 - **Fixed: recovery codes had about 40 bits of entropy**, few enough to find offline from their SHA-256 hashes by someone holding both the state and the root key. New codes have 16 characters in 4 groups, about 79 bits; codes issued before still work until they're used or replaced.

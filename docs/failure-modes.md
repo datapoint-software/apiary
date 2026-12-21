@@ -81,6 +81,7 @@ E.g. 2 of 3 voters are down:
 - Writes stop: no route or user changes, no renewals, and no audit entries, so changes are refused rather than made unrecorded.
 - When enough voters return, writes resume on their own.
 - In Swarm, a replica that returns gets a new address, which the others' member lists don't have yet. Each replica swaps the new addresses into its member list on its own, about a minute after it notices. If writes still don't resume a few minutes after every replica is back, restart the whole service so every replica updates its member list.
+- Protection keeps enforcing what each replica had. Bans found meanwhile stay on the replica that found them until writes resume, then reach the others. Under attack can't be turned on from the UI: run `apiary protection under-attack --hours 1` in each container instead, which applies to that replica only.
 - If they are lost for good, writes never resume on their own. Either restore the last backup into a new cluster, or run a [forced recovery](architecture.md#forced-recovery) on the most up-to-date survivor, which may lose its last few changes and signs everyone out. Then add replicas back as in a [scale-up](#scaling-up).
 
 ## Network partition
