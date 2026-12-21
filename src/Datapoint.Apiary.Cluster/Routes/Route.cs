@@ -40,4 +40,6 @@ public sealed record Route(
     public RoutePassword? Password { get; init; }
 
     public Stacks.StackSource? Stack { get; init; }
+
+    public Protection.RouteProtection? Protection { get; init; }
 }

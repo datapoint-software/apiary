@@ -29,6 +29,10 @@ public sealed record ApiaryState
     private readonly ImmutableDictionary<Guid, Proxies.TrustedProxy>? _trustedProxies;
     private readonly ImmutableDictionary<Guid, DnsProvider>? _dnsProviders;
     private readonly ImmutableDictionary<string, DnsChallengeRecord>? _dnsChallengeRecords;
+    private readonly ImmutableDictionary<Guid, Protection.DenyEntry>? _denyList;
+    private readonly ImmutableDictionary<Guid, Protection.ProtectionRule>? _protectionRules;
+    private readonly ImmutableDictionary<Guid, Protection.AddressList>? _addressLists;
+    private readonly ImmutableDictionary<string, Protection.Ban>? _bans;
 
     public static ApiaryState Empty { get; } = new();
 
@@ -78,6 +82,32 @@ public sealed record ApiaryState
     {
         get => _dnsChallengeRecords ?? ImmutableDictionary<string, DnsChallengeRecord>.Empty;
         init => _dnsChallengeRecords = value;
+    }
+
+    public Protection.ClusterProtection? Protection { get; init; }
+
+    public ImmutableDictionary<Guid, Protection.DenyEntry> DenyList
+    {
+        get => _denyList ?? ImmutableDictionary<Guid, Protection.DenyEntry>.Empty;
+        init => _denyList = value;
+    }
+
+    public ImmutableDictionary<Guid, Protection.ProtectionRule> ProtectionRules
+    {
+        get => _protectionRules ?? ImmutableDictionary<Guid, Protection.ProtectionRule>.Empty;
+        init => _protectionRules = value;
+    }
+
+    public ImmutableDictionary<Guid, Protection.AddressList> AddressLists
+    {
+        get => _addressLists ?? ImmutableDictionary<Guid, Protection.AddressList>.Empty;
+        init => _addressLists = value;
+    }
+
+    public ImmutableDictionary<string, Protection.Ban> Bans
+    {
+        get => _bans ?? ImmutableDictionary<string, Protection.Ban>.Empty;
+        init => _bans = value;
     }
 
     public ImmutableDictionary<Guid, User> Users { get; init; } = ImmutableDictionary<Guid, User>.Empty;

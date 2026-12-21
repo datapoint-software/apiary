@@ -6,6 +6,7 @@ using Datapoint.Apiary.Cluster.Brands;
 using Datapoint.Apiary.Cluster.Certificates;
 using Datapoint.Apiary.Cluster.Locks;
 using Datapoint.Apiary.Cluster.Projects;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Proxies;
 using Datapoint.Apiary.Cluster.Redirects;
 using Datapoint.Apiary.Cluster.Replicas;
@@ -82,6 +83,17 @@ public sealed class StateRestoredTests
         var restored = ApiaryState.Empty.With(new BrandSaved(null, ABrand("Other")), new StateRestored(ApiaryState.Empty.With(new BrandSaved(null, brand))));
 
         Assert.Same(brand, restored.Brand);
+    }
+
+    [Fact]
+    public void Restoring_replaces_protection_and_its_lists()
+    {
+        var ban = new Ban("203.0.113.7", Ban.Manual, null, 1, TestClock.Now, TestClock.Now.AddDays(1));
+        var backup = ApiaryState.Empty.With(new ClusterProtectionSaved(ClusterProtection.NewCluster), new BansAdded([ban]));
+
+        var restored = ApiaryState.Empty.With(new DenyEntrySaved(new DenyEntry(AnId(), "192.0.2.0/24", "Old", TestClock.Now, null, null)), new StateRestored(backup));
+
+        Assert.Equal((ClusterProtection.NewCluster, 0, 1), (restored.Protection, restored.DenyList.Count, restored.Bans.Count));
     }
 
     [Fact]

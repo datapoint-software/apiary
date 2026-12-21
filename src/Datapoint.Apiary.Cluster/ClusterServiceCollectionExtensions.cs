@@ -23,6 +23,7 @@ public static class ClusterServiceCollectionExtensions
         services.AddSingleton<ClusterMetrics>();
         services.AddHostedService(provider => provider.GetRequiredService<RaftClusterState>());
         services.AddHostedService<Keys.DataKeyRotation>();
+        services.AddHostedService<Protection.ProtectionUpgradeRecorder>();
         services.AddHostedService<Trust.ClusterCaRotation>();
         return services;
     }

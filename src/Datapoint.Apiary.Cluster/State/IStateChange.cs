@@ -75,6 +75,17 @@ namespace Datapoint.Apiary.Cluster.State;
 [JsonDerivedType(typeof(Certificates.CertificateRequested), "certificate.requested")]
 [JsonDerivedType(typeof(Certificates.CertificateChallengeChanged), "certificate.challenge-changed")]
 [JsonDerivedType(typeof(PathRedirectSaved), "path-redirect.saved")]
+[JsonDerivedType(typeof(Protection.ClusterProtectionSaved), "protection.cluster.saved")]
+[JsonDerivedType(typeof(Protection.ProjectProtectionSaved), "protection.project.saved")]
+[JsonDerivedType(typeof(Protection.RouteProtectionSaved), "protection.route.saved")]
+[JsonDerivedType(typeof(Protection.DenyEntrySaved), "protection.deny.saved")]
+[JsonDerivedType(typeof(Protection.DenyEntryRemoved), "protection.deny.removed")]
+[JsonDerivedType(typeof(Protection.ProtectionRuleSaved), "protection.rule.saved")]
+[JsonDerivedType(typeof(Protection.ProtectionRuleRemoved), "protection.rule.removed")]
+[JsonDerivedType(typeof(Protection.AddressListSaved), "protection.address-list.saved")]
+[JsonDerivedType(typeof(Protection.AddressListRemoved), "protection.address-list.removed")]
+[JsonDerivedType(typeof(Protection.BansAdded), "protection.bans.added")]
+[JsonDerivedType(typeof(Protection.BanLifted), "protection.ban.lifted")]
 public interface IStateChange
 {
     ApiaryState Apply(ApiaryState state);

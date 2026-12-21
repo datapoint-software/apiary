@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Datapoint.Apiary.Cluster.Acme;
 using Datapoint.Apiary.Cluster.Agents;
 using Datapoint.Apiary.Cluster.Audit;
@@ -9,6 +10,7 @@ using Datapoint.Apiary.Cluster.Join;
 using Datapoint.Apiary.Cluster.Keys;
 using Datapoint.Apiary.Cluster.Locks;
 using Datapoint.Apiary.Cluster.Projects;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Proxies;
 using Datapoint.Apiary.Cluster.Redirects;
 using Datapoint.Apiary.Cluster.Replicas;
@@ -31,7 +33,11 @@ public static class EveryChange
 
     public static IReadOnlyList<IStateChange> Samples()
     {
-        var project = AProject() with { Brand = ABrand() with { Logo = new BrandLogo("image/png", "iVBORw0K", "logo.png") } };
+        var project = AProject() with
+        {
+            Brand = ABrand() with { Logo = new BrandLogo("image/png", "iVBORw0K", "logo.png") },
+            Protection = new ScopeProtection { Level = ProtectionLevel.Strict, Mode = ProtectionMode.Monitor, Attack = AnAttack() },
+        };
         var user = AUser() with
         {
             TwoStep = new TwoStepSetup("secret", TestClock.Now, 123, ["code-hash"]),
@@ -50,6 +56,7 @@ public static class EveryChange
             Sticky = true,
             Password = new RoutePassword("hash", "cookie-key", TestClock.Now, "ana@example.com", 7, "Ask Ana", new RouteLink("link-hash", TestClock.Now.AddDays(7))),
             Stack = new StackSource("shop", "web", "site", ["host", "targets"]),
+            Protection = EveryRouteProtection(),
         };
         var changed = new StackPlanItem(StackItemKind.Route, "shop.example.com") { Field = "host", From = "old.example.com", To = "shop.example.com", ReplacedBy = "ana@example.com", ReplacedAt = TestClock.Now };
         var stack = AStack() with
@@ -127,6 +134,49 @@ public static class EveryChange
             new DnsChallengeRecordsRemoved(["_acme-challenge.shop.example.com value"]),
             new CertificateRequested(ACertificate("*.example.com") with { AlternativeNames = ["example.com"], DnsProviderId = AnId(), Requested = true }),
             new CertificateChallengeChanged(AnId(), AnId()),
+            new ClusterProtectionSaved(ClusterProtection.Upgraded with
+            {
+                Attack = AnAttack(),
+                Limits = new ConnectionLimits(5, 100, 50, 20, 16),
+                Tls = TlsVersions.Tls13Only,
+                UnknownHosts = UnknownHosts.NotFoundPage,
+                Upgrade = new ProtectionUpgrade(TestClock.Now, "1.0.0"),
+            }),
+            new ProjectProtectionSaved(project.Id, new ScopeProtection { Level = ProtectionLevel.Basic }),
+            new RouteProtectionSaved(route.Id, EveryRouteProtection()),
+            new DenyEntrySaved(new DenyEntry(AnId(), "203.0.113.0/24", "Scanner", TestClock.Now, "ana@example.com", TestClock.Now.AddDays(7))),
+            new DenyEntryRemoved(AnId()),
+            new ProtectionRuleSaved(new ProtectionRule(AnId(), "Old exploit", project.Id, "POST", RulePathMode.Regex, "^/cgi-bin/", "User-Agent", "curl", RuleAction.Ban, true, TestClock.Now.AddDays(1), TestClock.Now, "ana@example.com")),
+            new ProtectionRuleRemoved(AnId()),
+            new AddressListSaved(new AddressList(AnId(), "Spamhaus DROP", "https://www.spamhaus.org/drop/drop.txt", AddressListPurpose.Block, TestClock.Now, "ana@example.com")),
+            new AddressListRemoved(AnId()),
+            new BansAdded([new Ban("203.0.113.7", ProtectionCatalog.Scanners, route.Id, 2, TestClock.Now, TestClock.Now.AddHours(1)), new Ban("2001:db8::/64", Ban.Manual, null, 1, TestClock.Now, TestClock.Now.AddDays(1), "ana@example.com", "Abuse")]),
+            new BanLifted("203.0.113.7"),
         ];
     }
+
+    private static UnderAttack AnAttack() => new(TestClock.Now, TestClock.Now.AddHours(6), "ana@example.com");
+
+    private static RouteProtection EveryRouteProtection() => new()
+    {
+        Level = ProtectionLevel.Off,
+        Mode = ProtectionMode.Enforce,
+        Attack = AnAttack(),
+        Overrides = ImmutableDictionary<string, ProtectionOverride>.Empty.Add(ProtectionCatalog.Cookies, new ProtectionOverride(false, "The app sets its own")),
+        Exceptions =
+        [
+            new ProtectionExemption(AnId(), ExceptionKind.Path, "/feed", null, ProtectionCatalog.Scripted, "Feed readers", TestClock.Now, "ana@example.com"),
+            new ProtectionExemption(AnId(), ExceptionKind.Addresses, null, ["192.0.2.10"], ProtectionExemption.SkipAll, "Uptime monitor", TestClock.Now, null),
+        ],
+        Extras = new RouteExtras
+        {
+            Countries = new CountryRule(CountryMode.Allow, ["PT", "ES"]),
+            Datacenter = true,
+            SignIn = new SignInGate(["staff"], true, "cookie-key"),
+            ClientCertificates = new ClientCertificates("ca-pem", "CN=Shop devices", TestClock.Now.AddYears(1), "X-Client-Subject"),
+            Paths = ["/api/", "/health"],
+            ContentSecurityPolicy = new ContentSecurityPolicy("default-src 'self'", true),
+            Json = new JsonLimits(32, 256),
+        },
+    };
 }
