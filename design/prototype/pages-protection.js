@@ -120,7 +120,7 @@ function bindUpgrade(el) {
       body: `<p style="margin:0">Every route that follows the cluster’s mode starts blocking what it now only logs. Here’s what that would have meant since the upgrade:</p>
 <div class="ap-table-wrap"><table class="ap-table"><caption class="ap-sr">Requests that would have been blocked, per route</caption><thead><tr><th scope="col">Route</th><th scope="col">Level</th><th scope="col" class="ap-num">Would have blocked</th></tr></thead><tbody>
 ${per.map(([r, n]) => `<tr><td class="ap-data">${esc(routeLabel(r))}</td><td>${LEVEL_NAME[effective(r).level]}</td><td class="ap-num">${num(n)}</td></tr>`).join('')}</tbody></table></div>
-<p class="ap-caption" style="margin:0">A route can keep monitoring on its own: open it and set its mode to Monitor. You can go back to monitoring here at any time.</p>
+<p class="ap-caption" style="margin:0">A route can keep monitoring on its own: open it and set its mode to Only log it. You can go back to monitoring here at any time.</p>
 <p class="ap-caption" style="margin:0">Blocking adds bans, which keep visitors’ addresses on every replica and in backups until they end. Your use of protection is covered by Datapoint’s terms and conditions; <a href="#/protection" data-close>see what protection keeps about visitors</a>.</p>`,
       foot: `<button class="ap-btn ap-btn-ghost" type="button" data-close>Keep monitoring</button><button class="ap-btn ap-btn-primary" type="button" data-ok data-write>Turn on protection</button>`,
     });
@@ -159,7 +159,7 @@ function applyLevel({ label, get, set, scopeText, onDone, rerender = refresh }) 
     };
     if (next !== 'off') return go2();
     confirmDialog({
-      title: `Turn protection off for ${label}?`,
+      title: `Turn protection off for ${label.replace(/^The /, 'the ')}?`,
       text: 'Apiary stops checking its requests: leaked files, attack tools, known exploits, scanners and password guessing all reach the app. Connection limits still apply. Choose Basic instead if something is blocked by mistake, or add an exception.',
       confirm: 'Turn protection off', busy: 'Turning off…', onConfirm: go2,
     }).el.addEventListener('click', e => { if (e.target.closest('[data-close]')) revert(); });
@@ -864,5 +864,5 @@ function challengePage(target) {
 /* Links to "What protection keeps about visitors" scroll to it once the Protection page is shown */
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href="#/protection"]');
-  if (a && /visitors/.test(a.textContent)) setTimeout(() => { const s = document.getElementById('visitor-data'); if (s) s.scrollIntoView({ block: 'start' }); }, 450);
+  if (a && a.hasAttribute('data-goto-visitors')) setTimeout(() => { const s = document.getElementById('visitor-data'); if (s) s.scrollIntoView({ block: 'start' }); }, 450);
 });
