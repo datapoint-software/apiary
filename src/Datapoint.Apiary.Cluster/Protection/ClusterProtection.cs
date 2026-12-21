@@ -15,4 +15,6 @@ public sealed record ClusterProtection(ProtectionLevel Level, ProtectionMode Mod
     public UnknownHosts UnknownHosts { get; init; }
 
     public ProtectionUpgrade? Upgrade { get; init; }
+
+    public string? ChallengeKey { get; init; }
 }

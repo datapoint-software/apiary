@@ -109,11 +109,23 @@ public sealed class ProtectionChangesTests
         Assert.Equal(ClusterProtection.NewCluster, ApiaryState.Empty.With(new ClusterCreated(AnId(), new ClusterCa("pem", "key", TestClock.Now.AddYears(1)))).Protection);
 
     [Fact]
-    public void An_upgraded_cluster_records_its_upgrade_once_every_replica_has_it()
+    public void An_upgraded_cluster_starts_monitoring_once_every_replica_has_it()
     {
         var upgraded = ApiaryState.Empty with { ClusterId = AnId() };
 
-        Assert.Equal((true, false), (ProtectionUpgradeRecorder.IsDue(upgraded), ProtectionUpgradeRecorder.IsDue(upgraded.With(new ClusterProtectionSaved(ClusterProtection.Upgraded)))));
+        var protection = ProtectionInitializer.Initialized(upgraded, TestClock.Now, "1.0.0", "key");
+
+        Assert.Equal((true, ProtectionMode.Monitor, TestClock.Now, "key"), (ProtectionInitializer.IsDue(upgraded), protection.Mode, protection.Upgrade?.At, protection.ChallengeKey));
+    }
+
+    [Fact]
+    public void A_new_cluster_gets_a_challenge_key_without_an_upgrade_marker()
+    {
+        var created = ApiaryState.Empty.With(new ClusterCreated(AnId(), new ClusterCa("pem", "key", TestClock.Now.AddYears(1))));
+
+        var protection = ProtectionInitializer.Initialized(created, TestClock.Now, "1.0.0", "key");
+
+        Assert.Equal((ProtectionMode.Enforce, null, false), (protection.Mode, protection.Upgrade, ProtectionInitializer.IsDue(created.With(new ClusterProtectionSaved(protection)))));
     }
 
     [Fact]

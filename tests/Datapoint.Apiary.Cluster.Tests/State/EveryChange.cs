@@ -141,6 +141,7 @@ public static class EveryChange
                 Tls = TlsVersions.Tls13Only,
                 UnknownHosts = UnknownHosts.NotFoundPage,
                 Upgrade = new ProtectionUpgrade(TestClock.Now, "1.0.0"),
+                ChallengeKey = "challenge-key",
             }),
             new ProjectProtectionSaved(project.Id, new ScopeProtection { Level = ProtectionLevel.Basic }),
             new RouteProtectionSaved(route.Id, EveryRouteProtection()),
