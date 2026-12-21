@@ -1,0 +1,29 @@
+<form class="ap-dialog" role="dialog" aria-labelledby="attack-title" [apForm]="attack" #attackForm="apForm" (submit)="start(attackForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="attack-title">{{ 'Turn on Under attack' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="turn it on" />
+    <ap-field [label]="'For' | t" [field]="attack.scope" [help]="'Routes set to Off stay off.' | t">
+      <select class="ap-select" [formField]="attack.scope" cdkFocusInitial>
+        @for (choice of data.choices; track choice.value) {
+          <option [value]="choice.value">{{ choice.label }}</option>
+        }
+      </select>
+    </ap-field>
+    <ap-field [label]="'Until' | t" [field]="attack.hours" [help]="'It ends by itself, so it can’t be left on by mistake. You can end it sooner.' | t">
+      <select class="ap-select" [formField]="attack.hours">
+        <option value="1">{{ 'In 1 hour' | t }}</option>
+        <option value="6">{{ 'In 6 hours' | t }}</option>
+        <option value="24">{{ 'In 24 hours' | t }}</option>
+      </select>
+    </ap-field>
+    <p class="ap-caption" style="margin: 0">
+      {{ 'Browsers see a short challenge page before the site, the first time in a day. API calls aren’t challenged, but get tighter limits.' | t }}
+    </p>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="danger" type="submit" [disabled]="attack().submitting()">{{ (attack().submitting() ? 'Turning on…' : 'Turn on Under attack') | t }}</button>
+  </div>
+</form>

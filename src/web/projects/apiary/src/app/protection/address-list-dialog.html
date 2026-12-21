@@ -1,0 +1,32 @@
+<form class="ap-dialog" role="dialog" aria-labelledby="list-title" [apForm]="list" #listForm="apForm" (submit)="add(listForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="list-title">{{ 'Add an address list' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="add it" />
+    <ap-field [label]="'Name' | t" [field]="list.name">
+      <input class="ap-input" [formField]="list.name" placeholder="Tor exit nodes" cdkFocusInitial />
+    </ap-field>
+    <ap-field [label]="'Address of the list' | t" [field]="list.url" [help]="'An https address serving one address or range per line. Text after # or ; is ignored.' | t">
+      <input class="ap-input ap-data" [formField]="list.url" placeholder="https://check.torproject.org/torbulkexitlist" autocomplete="off" spellcheck="false" autocapitalize="none" />
+    </ap-field>
+    <ap-field
+      [label]="'Addresses on it are' | t"
+      [field]="list.purpose"
+      [help]="'Start with flagged, and block once you’ve seen what it would catch. Datacenter networks are blocked during Under attack, and on routes that block them.' | t"
+    >
+      <select class="ap-select" [formField]="list.purpose">
+        <option value="flag">{{ 'Flagged in Security events' | t }}</option>
+        <option value="block">{{ 'Blocked on every route' | t }}</option>
+        <option value="datacenter">{{ 'Datacenter networks' | t }}</option>
+      </select>
+    </ap-field>
+    <ap-field [label]="'Terms of the list' | t" [field]="list.terms">
+      <label class="ap-choice"><input class="ap-check" type="checkbox" [formField]="list.terms" /><span>{{ 'I’ve checked that the list’s terms allow us to use it.' | t }}</span></label>
+    </ap-field>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="list().submitting()">{{ (list().submitting() ? 'Adding…' : 'Add list') | t }}</button>
+  </div>
+</form>

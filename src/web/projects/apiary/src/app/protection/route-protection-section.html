@@ -1,0 +1,94 @@
+<section class="ap-panel" aria-labelledby="protection-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-3" id="protection-title">{{ 'Protection' | t }}</h2>
+      <p class="ap-panel-desc">
+        @if (routeId()) {
+          {{ 'Changes here apply at once, without saving the route.' | t }}
+        } @else {
+          {{ 'New routes follow their project’s protection. Once the route is created, you can choose its own here.' | t }}
+        }
+        <a routerLink="/protection/levels">{{ 'What each level does' | t }}</a>
+      </p>
+    </div>
+    @if (view()) {
+      <ap-status [tone]="tone()">{{ status() }}</ap-status>
+    }
+  </div>
+  @if (view(); as view) {
+    <div class="ap-panel-body ap-stack">
+      @if (attackUntil(); as until) {
+        <ap-banner tone="critical" [heading]="'Under attack until {time} UTC' | t: { time: until }">
+          {{ 'This route uses Strict, a challenge page for browsers and tighter limits.' | t }}
+          @if (canWrite() && view.attack) {
+            <button apWrite bannerActions apButton size="small" type="button" (click)="endAttack(view)">{{ 'End now' | t }}</button>
+          }
+        </ap-banner>
+      }
+      <div class="ap-grid-2">
+        <div class="ap-field">
+          <label class="ap-label" for="route-protection-level">{{ 'Level' | t }}</label>
+          <select apWrite id="route-protection-level" class="ap-select" [disabled]="!canWrite() || !!stack()" (change)="setLevel(view, $event)">
+            <option value="inherit" [selected]="view.ownLevel === null">{{ inheritLabel() }}</option>
+            @for (level of levels; track level) {
+              <option [value]="level" [selected]="view.ownLevel === level">{{ levelNames[level] | t }}</option>
+            }
+          </select>
+          <ap-stack-tag [stack]="stack()" [locked]="true" />
+        </div>
+        <div class="ap-field">
+          <label class="ap-label" for="route-protection-mode">{{ 'When a request matches' | t }}</label>
+          <select apWrite id="route-protection-mode" class="ap-select" [disabled]="!canWrite()" (change)="setMode(view, $event)">
+            <option value="inherit" [selected]="view.ownMode === null">{{ 'Same as project' | t }}</option>
+            <option value="enforce" [selected]="view.ownMode === 'enforce'">{{ 'Block it' | t }}</option>
+            <option value="monitor" [selected]="view.ownMode === 'monitor'">{{ 'Only log it' | t }}</option>
+          </select>
+        </div>
+      </div>
+      @if (canWrite() && !attackUntil()) {
+        <div><button apWrite apButton size="small" type="button" (click)="startAttack(view)">{{ 'Turn on Under attack…' | t }}</button></div>
+      }
+    </div>
+
+    <details class="ap-details" style="border-top: 1px solid var(--line)">
+      <summary class="ap-panel-body">
+        {{ 'Single protections' | t }}
+        <span class="ap-muted" style="font-weight: 400">{{ changedCount() ? ('{count} changed from the level' | t: { count: changedCount() }) : ('All follow the level' | t) }}</span>
+      </summary>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <caption class="ap-sr">{{ 'Single protections on this route' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Protection' | t }}</th>
+              <th scope="col">{{ 'Now' | t }}</th>
+              <th scope="col">{{ 'Setting' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of protectionRows(); track row.id) {
+              <tr>
+                <td>
+                  <div class="ap-cell-main">
+                    <strong>{{ row.name | t }}</strong><span class="ap-caption" style="white-space: normal; max-width: 56ch">{{ row.help | t }}</span>
+                  </div>
+                </td>
+                <td><ap-status [tone]="row.on ? 'ok' : 'off'">{{ (row.on ? 'On' : 'Off') | t }}</ap-status></td>
+                <td>
+                  <select apWrite class="ap-select" [attr.aria-label]="'Setting for {name}' | t: { name: (row.name | t) }" [disabled]="!canWrite()" (change)="setOverride(view, row, $event)">
+                    <option value="level" [selected]="row.choice === 'level'">{{ 'From the level' | t }}</option>
+                    <option value="on" [selected]="row.choice === 'on'">{{ 'Always on' | t }}</option>
+                    <option value="off" [selected]="row.choice === 'off'">{{ 'Always off' | t }}</option>
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <ap-route-exceptions [routeId]="view.routeId" [label]="label()" [exceptions]="view.exceptions" [rules]="rules.value()" [canWrite]="canWrite()" />
+    <ap-route-extras [view]="view" [label]="label()" [canWrite]="canWrite()" />
+  }
+</section>

@@ -8,6 +8,7 @@ import { Auth } from '../auth/auth';
 import { answerClusterStatus } from '../testing/backend';
 import { aCertificate, aProject, aRoute, aSignedInUser } from '../testing/builders';
 import { ClosingDialog } from '../testing/closing-dialog';
+import { aProtectionView } from '../testing/protection-builders';
 import { byLabel, byRole, queryByRole, settle, textOf } from '../testing/dom';
 import { ProjectDialog } from './project-dialog';
 import { ProjectPage } from './project-page';
@@ -69,6 +70,11 @@ async function render({
   backend.expectOne('/api/routes/list').flush(routes);
   backend.expectOne('/api/certificates/list').flush(certificates);
   await answerClusterStatus(backend);
+  for (let round = 0; round < 3; round++) {
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  backend.match('/api/protection/get').forEach((request) => request.flush(aProtectionView({ projects: [{ projectId: id, name: 'Shop', level: null, mode: null, attack: null }] })));
   await settle(fixture);
   return { fixture, backend, dialog };
 }

@@ -1,0 +1,55 @@
+<ap-page-head [heading]="'Rules' | t">
+  <span pageSub>{{
+    'Your own conditions on requests, checked on every route they apply to: block an endpoint until a fix is deployed, or ban clients that send a header you know is bad. Checked after the levels’ protections.'
+      | t
+  }}</span>
+  @if (auth.canAdminister()) {
+    <button apWrite pageActions apButton="primary" type="button" (click)="add()"><ap-icon [icon]="plusIcon" />{{ 'Add a rule' | t }}</button>
+  }
+</ap-page-head>
+
+<section class="ap-panel" aria-labelledby="rules-title">
+  <div class="ap-panel-head"><h2 class="ap-h ap-h-2 ap-sr" id="rules-title">{{ 'Rules' | t }}</h2></div>
+  @if (rows().length) {
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <caption class="ap-sr">{{ 'Rules' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Rule' | t }}</th>
+            <th scope="col">{{ 'For' | t }}</th>
+            <th scope="col">{{ 'Then' | t }}</th>
+            <th scope="col" class="ap-num">{{ 'Matches, 24 h' | t }}</th>
+            <th scope="col">{{ 'Ends' | t }}</th>
+            <th scope="col" class="ap-col-actions"><span class="ap-sr">{{ 'Actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.rule.id) {
+            <tr>
+              <td>
+                <div class="ap-cell-main"><strong>{{ row.rule.name }}</strong><span class="ap-caption ap-data">{{ row.when }}</span></div>
+              </td>
+              <td>{{ row.scope }}</td>
+              <td>
+                <div class="ap-cell-main">{{ row.action }}<span><ap-status [tone]="row.tone">{{ row.state }}</ap-status></span></div>
+              </td>
+              <td class="ap-num">{{ row.matches.toLocaleString() }}</td>
+              <td class="ap-muted">{{ row.ends }}</td>
+              <td class="ap-col-actions">
+                @if (auth.canAdminister()) {
+                  <div class="ap-row" style="justify-content: flex-end; flex-wrap: nowrap">
+                    <button apWrite apButton size="small" type="button" (click)="edit(row.rule)">{{ 'Edit' | t }}</button>
+                    <button apWrite apButton size="small" type="button" (click)="remove(row.rule)">{{ 'Remove…' | t }}</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <ap-empty-state [heading]="'No rules' | t">{{ 'The levels’ protections cover common attacks. Add a rule for something specific to your apps.' | t }}</ap-empty-state>
+  }
+</section>

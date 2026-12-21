@@ -1,0 +1,79 @@
+<form class="ap-dialog ap-dialog-lg" role="dialog" aria-labelledby="rule-title" [apForm]="rule" #ruleForm="apForm" (submit)="save(ruleForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="rule-title">{{ (data.rule ? 'Edit rule' : 'Add a rule') | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="save it" />
+    <ap-field [label]="'Name' | t" [field]="rule.name" [help]="'Shown in Security events when it matches.' | t">
+      <input class="ap-input" [formField]="rule.name" placeholder="Block the export endpoint until shop-api 4.2 is deployed" cdkFocusInitial />
+    </ap-field>
+    <ap-field [label]="'For' | t" [field]="rule.projectId">
+      <select class="ap-select" [formField]="rule.projectId">
+        <option value="">{{ 'Every route' | t }}</option>
+        @for (project of data.projects; track project.projectId) {
+          <option [value]="project.projectId">{{ 'Project {name}' | t: { name: project.name } }}</option>
+        }
+      </select>
+    </ap-field>
+    <div class="ap-grid-2" style="grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)">
+      <ap-field [label]="'Method' | t" [field]="rule.method">
+        <select class="ap-select" [formField]="rule.method">
+          <option value="">{{ 'Any' | t }}</option>
+          @for (method of methods; track method) {
+            <option [value]="method">{{ method }}</option>
+          }
+        </select>
+      </ap-field>
+      <ap-field [label]="'Path' | t" [field]="rule.pathMode">
+        <select class="ap-select" [formField]="rule.pathMode">
+          <option value="prefix">{{ 'Starts with' | t }}</option>
+          <option value="regex">{{ 'Matches a regular expression' | t }}</option>
+        </select>
+      </ap-field>
+    </div>
+    <ap-field
+      [label]="'Path value' | t"
+      [field]="rule.path"
+      [help]="'Checked after Apiary decodes and normalizes the path, so encoded tricks don’t slip past. Regular expressions run in a mode a crafted request can’t slow down, so lookarounds and backreferences aren’t supported.' | t"
+    >
+      <input class="ap-input ap-data" [formField]="rule.path" autocomplete="off" spellcheck="false" autocapitalize="none" />
+    </ap-field>
+    <div class="ap-grid-2">
+      <ap-field [label]="'Header' | t" [field]="rule.header" [optional]="true">
+        <input class="ap-input ap-data" [formField]="rule.header" placeholder="Content-Type" autocomplete="off" spellcheck="false" autocapitalize="none" />
+      </ap-field>
+      <ap-field [label]="'Contains' | t" [field]="rule.headerValue" [optional]="true">
+        <input class="ap-input ap-data" [formField]="rule.headerValue" autocomplete="off" spellcheck="false" autocapitalize="none" />
+      </ap-field>
+    </div>
+    <ap-field [label]="'Then' | t" [field]="rule.action">
+      <select class="ap-select" [formField]="rule.action">
+        <option value="block">{{ 'Block it' | t }}</option>
+        <option value="ban">{{ 'Block and ban the address' | t }}</option>
+        <option value="challenge">{{ 'Show the challenge page' | t }}</option>
+      </select>
+    </ap-field>
+    <label class="ap-choice">
+      <input class="ap-switch" type="checkbox" [formField]="rule.monitor" />
+      <span class="ap-choice-text"
+        ><span>{{ 'Only log matches for now' | t }}</span
+        ><span class="ap-help">{{ 'See what it catches in Security events before it blocks anything. Recommended for new rules.' | t }}</span></span
+      >
+    </label>
+    <ap-field [label]="'Ends' | t" [field]="rule.until" [optional]="true" [help]="'For a temporary fix, the day you expect it to be deployed. The rule stops by itself.' | t">
+      <div class="ap-dtp">
+        <div class="ap-affix">
+          <input #until class="ap-input ap-data" [formField]="rule.until" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" />
+          <span class="ap-affix-text">UTC</span>
+        </div>
+        <ap-calendar-button [target]="until" [label]="'Ends' | t" [min]="today" [withTime]="false" />
+      </div>
+    </ap-field>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="rule().submitting()">
+      {{ (rule().submitting() ? 'Saving…' : data.rule ? 'Save rule' : 'Add rule') | t }}
+    </button>
+  </div>
+</form>

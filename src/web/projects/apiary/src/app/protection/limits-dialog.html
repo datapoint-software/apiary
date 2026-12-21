@@ -1,0 +1,42 @@
+<form class="ap-dialog ap-dialog-lg" role="dialog" aria-labelledby="limits-title" [apForm]="limits" #limitsForm="apForm" (submit)="save(limitsForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="limits-title">{{ 'Connection limits' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="save them" />
+    <div class="ap-grid-2">
+      <ap-field [label]="'Time to send headers' | t" [field]="limits.headerTimeoutSeconds">
+        <div class="ap-affix"><input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="limits.headerTimeoutSeconds" cdkFocusInitial /><span class="ap-affix-text">s</span></div>
+      </ap-field>
+      <ap-field [label]="'Slowest upload or download' | t" [field]="limits.minimumBytesPerSecond">
+        <div class="ap-affix"><input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="limits.minimumBytesPerSecond" /><span class="ap-affix-text">{{ 'bytes/s' | t }}</span></div>
+      </ap-field>
+      <ap-field [label]="'Connections per address' | t" [field]="limits.connectionsPerAddress">
+        <input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="limits.connectionsPerAddress" />
+      </ap-field>
+      <ap-field [label]="'HTTP/2 and HTTP/3 streams per connection' | t" [field]="limits.streamsPerConnection">
+        <input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="limits.streamsPerConnection" />
+      </ap-field>
+      <ap-field [label]="'Largest request headers' | t" [field]="limits.headerKilobytes">
+        <div class="ap-affix"><input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="limits.headerKilobytes" /><span class="ap-affix-text">KB</span></div>
+      </ap-field>
+    </div>
+    <ap-field [label]="'TLS versions' | t" [field]="limits.tls" [help]="'TLS 1.3 only turns away old devices and some corporate proxies.' | t">
+      <select class="ap-select" [formField]="limits.tls">
+        <option value="modern">{{ 'TLS 1.2 and 1.3' | t }}</option>
+        <option value="tls13Only">{{ 'TLS 1.3 only' | t }}</option>
+      </select>
+    </ap-field>
+    <ap-field [label]="'Requests for hostnames without a route' | t" [field]="limits.unknownHosts">
+      <select class="ap-select" [formField]="limits.unknownHosts">
+        <option value="close">{{ 'Close without a certificate' | t }}</option>
+        <option value="notFoundPage">{{ 'Show Apiary’s 404 page' | t }}</option>
+      </select>
+    </ap-field>
+    <p class="ap-caption" style="margin: 0">{{ 'Lower limits stop slow and flooding clients sooner, but can cut off real visitors on poor connections.' | t }}</p>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="limits().submitting()">{{ (limits().submitting() ? 'Saving…' : 'Save limits') | t }}</button>
+  </div>
+</form>

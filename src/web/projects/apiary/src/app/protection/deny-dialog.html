@@ -1,0 +1,27 @@
+<form class="ap-dialog" role="dialog" aria-labelledby="deny-title" [apForm]="deny" #denyForm="apForm" (submit)="add(denyForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="deny-title">{{ 'Add to the deny list' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="add it" />
+    <ap-field [label]="'Address or range' | t" [field]="deny.range">
+      <input class="ap-input ap-data" [formField]="deny.range" placeholder="45.155.205.0/24" autocomplete="off" spellcheck="false" autocapitalize="none" cdkFocusInitial />
+    </ap-field>
+    <ap-field [label]="'Why' | t" [field]="deny.note" [help]="'Addresses are personal data: record why, so they can be removed when no longer needed.' | t">
+      <input class="ap-input" [formField]="deny.note" placeholder="Repeated credential stuffing" />
+    </ap-field>
+    <ap-field [label]="'Ends' | t" [field]="deny.until" [optional]="true" [help]="'Leave empty to keep it until someone removes it.' | t">
+      <div class="ap-dtp">
+        <div class="ap-affix">
+          <input #until class="ap-input ap-data" [formField]="deny.until" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" />
+          <span class="ap-affix-text">UTC</span>
+        </div>
+        <ap-calendar-button [target]="until" [label]="'Ends' | t" [min]="today" [withTime]="false" />
+      </div>
+    </ap-field>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="deny().submitting()">{{ (deny().submitting() ? 'Adding…' : 'Add to deny list') | t }}</button>
+  </div>
+</form>

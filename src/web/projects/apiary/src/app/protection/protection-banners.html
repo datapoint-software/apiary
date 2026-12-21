@@ -1,0 +1,18 @@
+@for (attack of attacks(); track attack.scope + attack.id) {
+  <ap-banner tone="critical" [heading]="heading(attack)">
+    {{ attackText(attack) }}
+    @if (auth.canOperate()) {
+      <button apWrite bannerActions apButton size="small" type="button" (click)="end(attack)">{{ 'End now' | t }}</button>
+    }
+  </ap-banner>
+}
+@if (isMonitoringUpgrade()) {
+  <ap-banner tone="info" [heading]="'Protection is monitoring your routes' | t">
+    {{ upgradeText() }}
+    <a routerLink="/security-events">{{ 'Open Security events' | t }}</a> ·
+    <a routerLink="/protection" fragment="visitor-data">{{ 'What protection keeps about visitors' | t }}</a>
+    @if (auth.canAdminister()) {
+      <button apWrite bannerActions apButton="primary" size="small" type="button" (click)="turnOn()">{{ 'Turn on protection…' | t }}</button>
+    }
+  </ap-banner>
+}

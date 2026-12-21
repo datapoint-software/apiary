@@ -1,0 +1,40 @@
+@if (project(); as project) {
+  <section class="ap-panel" aria-labelledby="project-protection-title">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="project-protection-title">{{ 'Protection' | t }}</h2>
+        <p class="ap-panel-desc">
+          {{ 'Applies to all the project’s routes, unless a route chooses its own.' | t }}
+          {{ ownRoutesText() }}
+          <a routerLink="/protection/levels">{{ 'What each level does' | t }}</a>
+        </p>
+      </div>
+      @if (auth.canOperate() && !attackUntil()) {
+        <button apWrite apButton type="button" (click)="startAttack()">{{ 'Turn on Under attack…' | t }}</button>
+      }
+    </div>
+    <div class="ap-panel-body ap-stack">
+      @if (attackUntil(); as until) {
+        <ap-banner tone="critical" [heading]="'Under attack until {time} UTC' | t: { time: until }">
+          {{ 'Every route in this project uses Strict, a challenge page for browsers and tighter limits.' | t }}
+          @if (auth.canOperate()) {
+            <button apWrite bannerActions apButton size="small" type="button" (click)="endAttack()">{{ 'End now' | t }}</button>
+          }
+        </ap-banner>
+      }
+      <div class="ap-stack" role="radiogroup" [attr.aria-label]="'Protection level of {name}' | t: { name: name() }" style="gap: 10px">
+        <label class="ap-choice">
+          <input apWrite class="ap-radio" type="radio" name="projectProtection" [checked]="follows()" [disabled]="!auth.canOperate()" (change)="follow()" />
+          <span>{{ 'Same as cluster ({level})' | t: { level: clusterLevel() } }}</span>
+        </label>
+        <label class="ap-choice">
+          <input apWrite class="ap-radio" type="radio" name="projectProtection" [checked]="!follows()" [disabled]="!auth.canOperate()" (change)="own()" />
+          <span>{{ 'Its own level' | t }}</span>
+        </label>
+      </div>
+      @if (!follows()) {
+        <ap-level-cards name="projectLevel" [level]="project.level" [disabled]="!auth.canOperate()" [apply]="applyLevel" />
+      }
+    </div>
+  </section>
+}

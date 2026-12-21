@@ -1,0 +1,196 @@
+<ap-page-head [heading]="'Protection' | t">
+  <span pageSub>{{
+    'Checks every request before it reaches your apps: leaked files, attack tools, known exploits, scanners and password guessing. Choose a level for the whole cluster; projects and routes can choose their own.'
+      | t
+  }}</span>
+</ap-page-head>
+
+@if (view(); as view) {
+  <ap-protection-banners [view]="view" />
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+    <div class="ap-panel ap-stat">
+      <span class="ap-overline">{{ blockedLabel() | t }}</span><span class="ap-stat-value">{{ blocked().toLocaleString() }}</span><span class="ap-stat-delta">{{ addresses() }}</span>
+    </div>
+    <div class="ap-panel ap-stat">
+      <span class="ap-overline">{{ 'Active bans' | t }}</span><span class="ap-stat-value">{{ view.stats.bans }}</span>
+      <span class="ap-stat-delta"><a routerLink="/bans">{{ 'See bans' | t }}</a></span>
+    </div>
+    <div class="ap-panel ap-stat">
+      <span class="ap-overline">{{ 'Routes protected' | t }}</span>
+      <span class="ap-stat-value">{{ view.routes.length - offRoutes() }}<span class="ap-stat-unit"> {{ 'of {count}' | t: { count: view.routes.length } }}</span></span>
+      @if (offRoutes()) {
+        <span class="ap-stat-delta"><ap-status tone="warn">{{ '{count} off' | t: { count: offRoutes() } }}</ap-status></span>
+      }
+    </div>
+  </div>
+
+  <section class="ap-panel" aria-labelledby="cluster-level-title">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="cluster-level-title">{{ 'Cluster default' | t }}</h2>
+        <p class="ap-panel-desc">
+          {{ 'Every project and route uses it unless they choose their own.' | t }}
+          {{ (auth.canAdminister() ? 'Changes apply on every replica within seconds.' : 'Only Administrators can change it.') | t }}
+          <a routerLink="/protection/levels">{{ 'What each level does' | t }}</a>
+        </p>
+      </div>
+    </div>
+    <div class="ap-panel-body ap-stack">
+      <ap-level-cards name="clusterLevel" [level]="view.level" [disabled]="!auth.canAdminister()" [apply]="applyClusterLevel" />
+      <div class="ap-setting">
+        <span class="ap-label" id="cluster-mode-label">{{ 'When a request matches' | t }}</span>
+        <div class="ap-seg" role="group" aria-labelledby="cluster-mode-label">
+          <button apWrite type="button" [attr.aria-pressed]="view.mode === 'enforce'" [disabled]="!auth.canAdminister()" (click)="setMode('enforce')">{{ 'Block it' | t }}</button>
+          <button apWrite type="button" [attr.aria-pressed]="view.mode === 'monitor'" [disabled]="!auth.canAdminister()" (click)="setMode('monitor')">{{ 'Only log it' | t }}</button>
+        </div>
+        <span class="ap-help">{{ 'Only log it (monitor mode) shows what would be blocked in Security events, without blocking anything.' | t }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ap-panel" aria-labelledby="project-levels-title">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="project-levels-title">{{ 'Projects' | t }}</h2>
+        <p class="ap-panel-desc">{{ 'A project’s level applies to all its routes, unless a route chooses its own.' | t }}</p>
+      </div>
+    </div>
+    @if (projectRows().length) {
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <caption class="ap-sr">{{ 'Protection level per project' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Project' | t }}</th>
+              <th scope="col">{{ 'Level' | t }}</th>
+              <th scope="col" class="ap-num">{{ 'Routes' | t }}</th>
+              <th scope="col" class="ap-num">{{ 'Own settings' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of projectRows(); track row.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/projects', row.id]">{{ row.name }}</a>
+                  @if (row.isUnderAttack) {
+                    <ap-status tone="critical">{{ 'Under attack' | t }}</ap-status>
+                  }
+                </td>
+                <td>
+                  <select
+                    apWrite
+                    class="ap-select"
+                    style="min-width: 210px"
+                    [attr.aria-label]="'Protection level of {name}' | t: { name: row.name }"
+                    [disabled]="!auth.canOperate()"
+                    (change)="setProjectLevel(row, $event)"
+                  >
+                    <option value="inherit" [selected]="row.level === 'inherit'">{{ inheritLabel() }}</option>
+                    @for (level of levels; track level) {
+                      <option [value]="level" [selected]="row.level === level">{{ levelNames[level] | t }}</option>
+                    }
+                  </select>
+                </td>
+                <td class="ap-num">{{ row.routes }}</td>
+                <td class="ap-num">{{ row.ownSettings || '–' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <ap-empty-state [heading]="'No projects yet' | t">{{ 'Projects appear here once you create them.' | t }}</ap-empty-state>
+    }
+  </section>
+
+  <section class="ap-panel" aria-labelledby="custom-routes-title">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="custom-routes-title">{{ 'Routes with their own settings' | t }}</h2>
+        <p class="ap-panel-desc">
+          {{ 'Routes that chose their own level or mode, turned single protections on or off, or have exceptions or extras. Open a route to change them.' | t }}
+        </p>
+      </div>
+    </div>
+    @if (customRoutes().length) {
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <caption class="ap-sr">{{ 'Routes with their own protection settings' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Route' | t }}</th>
+              <th scope="col">{{ 'Protection' | t }}</th>
+              <th scope="col">{{ 'Changed from the level' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of customRoutes(); track row.id) {
+              <tr>
+                <td><a class="ap-data" [routerLink]="['/routes', row.id]">{{ row.label }}</a></td>
+                <td>
+                  <div class="ap-cell-main"><ap-status [tone]="row.tone">{{ row.status }}</ap-status><span class="ap-caption">{{ row.source }}</span></div>
+                </td>
+                <td class="ap-muted">{{ row.changes }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="ap-panel-body"><p class="ap-muted" style="margin: 0">{{ 'Every route follows its project or the cluster.' | t }}</p></div>
+    }
+  </section>
+
+  <section class="ap-panel" aria-labelledby="visitor-data-title" id="visitor-data">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="visitor-data-title">{{ 'What protection keeps about visitors' | t }}</h2>
+        <p class="ap-panel-desc">
+          {{ 'To block attacks, protection processes personal data of the people who visit your sites. Your use of Apiary is covered by Datapoint’s terms and conditions; your own privacy notice should tell your visitors.' | t }}
+        </p>
+      </div>
+    </div>
+    <div class="ap-panel-body">
+      <dl class="ap-kv">
+        <dt>{{ 'Security events' | t }}</dt>
+        <dd>{{ 'Address, time, route, request path and user agent of blocked requests. In memory on each replica for 24 hours, and in the logs your pipeline collects, for as long as it keeps them.' | t }}</dd>
+        <dt>{{ 'Bans' | t }}</dt>
+        <dd>{{ 'The banned address and why, on every replica and in backups, until the ban ends.' | t }}</dd>
+        <dt>{{ 'Deny list' | t }}</dt>
+        <dd>{{ 'Addresses and ranges with the reason you gave, until you remove them or they end.' | t }}</dd>
+        <dt>{{ 'TLS fingerprints' | t }}</dt>
+        <dd>{{ 'Counted in memory for Strict and Under attack, never stored.' | t }}</dd>
+        <dt>{{ 'Countries' | t }}</dt>
+        <dd>{{ 'Looked up in your own country file, on the replica, when a route uses country rules. Nothing is sent anywhere.' | t }}</dd>
+        <dt>{{ 'Address lists' | t }}</dt>
+        <dd>{{ 'Downloaded from the addresses you add. Visitors’ addresses are never sent out.' | t }}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="ap-panel" aria-labelledby="attack-title">
+    <div class="ap-panel-head">
+      <div>
+        <h2 class="ap-h ap-h-2" id="attack-title">{{ 'Under attack' | t }}</h2>
+        <p class="ap-panel-desc">
+          {{ 'For a few hours, during an attack: Strict, plus a challenge page for browsers, datacenter networks blocked and tighter limits. Routes set to Off stay off.' | t }}
+        </p>
+      </div>
+      @if (auth.canOperate()) {
+        <button apWrite apButton type="button" (click)="startAttack()"><ap-icon [icon]="sirenIcon" />{{ 'Turn on Under attack…' | t }}</button>
+      }
+    </div>
+    <div class="ap-panel-body">
+      <p class="ap-caption" style="margin: 0">
+        {{ 'Like any change, it needs a majority of replicas. If changes are paused, run apiary protection under-attack --hours 1 in each Apiary container: it applies to that replica only, until it ends or the replica restarts.' | t }}
+      </p>
+    </div>
+  </section>
+
+  @if (auth.canAdminister()) {
+    <ap-cluster-wide-panel [view]="view" />
+  }
+} @else if (protection.isLoading()) {
+  <div style="padding: 24px" aria-busy="true" [attr.aria-label]="'Loading' | t"><span class="ap-skel" style="width: 60%; height: 14px"></span></div>
+}

@@ -1,0 +1,98 @@
+<form class="ap-dialog ap-dialog-lg" role="dialog" aria-labelledby="extras-title" [apForm]="extras" #extrasForm="apForm" (submit)="save(extrasForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="extras-title">{{ '{name} on {route}' | t: { name: (name | t), route: data.label } }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="save it" />
+    @switch (data.kind) {
+      @case ('countries') {
+        @if (!data.hasCountryFile) {
+          <ap-banner tone="warn" [heading]="'No country file' | t">{{ 'An Administrator needs to mount one first. See Countries on the Protection page.' | t }}</ap-banner>
+        }
+        <ap-field [label]="'Visitors from these countries are' | t" [field]="extras.countryMode">
+          <select class="ap-select" [formField]="extras.countryMode">
+            <option value="block">{{ 'Blocked' | t }}</option>
+            <option value="allow">{{ 'The only ones allowed' | t }}</option>
+          </select>
+        </ap-field>
+        <ap-field [label]="'Countries' | t" [field]="extras.countries" [help]="'Two-letter codes, separated by commas, such as PT, ES, FR.' | t">
+          <input class="ap-input ap-data" [formField]="extras.countries" autocomplete="off" spellcheck="false" cdkFocusInitial />
+        </ap-field>
+      }
+      @case ('datacenter') {
+        @if (!data.hasDatacenterList) {
+          <ap-banner tone="warn" [heading]="'No datacenter list' | t">{{ 'An Administrator needs to add an address list of datacenter networks first, on the Protection page.' | t }}</ap-banner>
+        }
+        <p style="margin: 0">
+          {{ 'Refuses addresses on the cluster’s datacenter address lists, at any level. Real visitors rarely come from them, but monitoring services and some VPNs do.' | t }}
+        </p>
+      }
+      @case ('signIn') {
+        @if (!data.hasSingleSignOn) {
+          <ap-banner tone="warn" [heading]="'Single sign-on isn’t set up' | t">{{ 'An Administrator needs to set it up first, under Single sign-on.' | t }}</ap-banner>
+        }
+        <ap-field
+          [label]="'Groups allowed in' | t"
+          [field]="extras.groups"
+          [optional]="true"
+          [help]="'One group from your identity provider per line. Leave empty to let in anyone who signs in.' | t"
+        >
+          <textarea class="ap-input ap-data" rows="3" [formField]="extras.groups" spellcheck="false" cdkFocusInitial></textarea>
+        </ap-field>
+        <label class="ap-choice">
+          <input class="ap-switch" type="checkbox" [formField]="extras.sendIdentity" />
+          <span class="ap-choice-text"
+            ><span>{{ 'Send who signed in to the app' | t }}</span
+            ><span class="ap-help">{{ 'As X-Apiary-User-Email, X-Apiary-User-Name and X-Apiary-User-Groups. Apiary removes these headers from visitors’ requests, so they can’t be faked.' | t }}</span></span
+          >
+        </label>
+      }
+      @case ('clientCertificates') {
+        <ap-field
+          [label]="'Certificate authority' | t"
+          [field]="extras.authorityPem"
+          [help]="'The public certificate, in PEM, of the authority that issues your clients’ certificates. Never its private key.' | t"
+        >
+          <textarea class="ap-input ap-data" rows="6" [formField]="extras.authorityPem" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----" cdkFocusInitial></textarea>
+        </ap-field>
+        <ap-field [label]="'Header for the client’s subject' | t" [field]="extras.certificateHeader" [optional]="true">
+          <input class="ap-input ap-data" [formField]="extras.certificateHeader" placeholder="X-Client-Subject" autocomplete="off" spellcheck="false" autocapitalize="none" />
+        </ap-field>
+      }
+      @case ('paths') {
+        <ap-field [label]="'Paths' | t" [field]="extras.paths" [help]="'One path per line. It and everything under it is served; anything else gets a 404.' | t">
+          <textarea class="ap-input ap-data" rows="5" [formField]="extras.paths" spellcheck="false" placeholder="/api/" cdkFocusInitial></textarea>
+        </ap-field>
+      }
+      @case ('contentSecurityPolicy') {
+        <ap-field [label]="'Policy' | t" [field]="extras.policy" [help]="'Added when the app sends none.' | t">
+          <textarea class="ap-input ap-data" rows="3" [formField]="extras.policy" spellcheck="false" cdkFocusInitial></textarea>
+        </ap-field>
+        <label class="ap-choice">
+          <input class="ap-switch" type="checkbox" [formField]="extras.reportOnly" />
+          <span class="ap-choice-text"
+            ><span>{{ 'Only report' | t }}</span><span class="ap-help">{{ 'Browsers report what the policy would block without blocking it. Start here.' | t }}</span></span
+          >
+        </label>
+      }
+      @case ('json') {
+        <div class="ap-grid-2">
+          <ap-field [label]="'Most nesting' | t" [field]="extras.depth" [help]="'From 1 to 256.' | t">
+            <input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="extras.depth" cdkFocusInitial />
+          </ap-field>
+          <ap-field [label]="'Largest body' | t" [field]="extras.kilobytes" [help]="'From 1 to 4096.' | t">
+            <div class="ap-affix">
+              <input class="ap-input ap-data" type="number" inputmode="numeric" [formField]="extras.kilobytes" />
+              <span class="ap-affix-text">KB</span>
+            </div>
+          </ap-field>
+        </div>
+        <p class="ap-caption" style="margin: 0">{{ 'Only JSON bodies are checked, while they stream. Too large gets 413; too deep gets 400.' | t }}</p>
+      }
+    }
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="isBlocked || extras().submitting()">{{ (extras().submitting() ? 'Saving…' : 'Save') | t }}</button>
+  </div>
+</form>

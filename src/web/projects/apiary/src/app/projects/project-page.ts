@@ -9,6 +9,7 @@ import { CertificateSummary, ProjectView, RouteView } from '../api/models';
 import { Auth } from '../auth/auth';
 import { WriteLock } from '../cluster/write-lock';
 import { RouteSelectionBar } from '../routes/route-selection-bar';
+import { ProjectProtectionPanel } from '../protection/project-protection-panel';
 import { RouteTable } from '../routes/route-table';
 import { NotFound } from '../shell/not-found';
 import { perMinute } from '../routes/route-status';
@@ -17,7 +18,7 @@ import { projectHealth } from './project-health';
 
 @Component({
   selector: 'ap-project-page',
-  imports: [WriteLock, PageHead, EmptyState, Icon, Button, Status, RouterLink, RouteTable, RouteSelectionBar, NotFound, TranslatePipe],
+  imports: [WriteLock, PageHead, EmptyState, Icon, Button, Status, RouterLink, RouteTable, RouteSelectionBar, NotFound, TranslatePipe, ProjectProtectionPanel],
   templateUrl: './project-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

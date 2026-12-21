@@ -44,6 +44,27 @@ export const routes: Routes = [
         loadComponent: () => import('./routes/route-editor').then((m) => m.RouteEditor),
         canDeactivate: [unsavedChanges],
       },
+      {
+        path: 'protection',
+        title: 'Protection · Apiary',
+        loadComponent: () => import('./protection/protection-page').then((m) => m.ProtectionPage),
+      },
+      {
+        path: 'protection/levels',
+        title: 'Protection levels · Apiary',
+        loadComponent: () => import('./protection/levels-page').then((m) => m.LevelsPage),
+      },
+      {
+        path: 'protection/rules',
+        title: 'Rules · Apiary',
+        loadComponent: () => import('./protection/rules-page').then((m) => m.RulesPage),
+      },
+      {
+        path: 'security-events',
+        title: 'Security events · Apiary',
+        loadComponent: () => import('./protection/security-events').then((m) => m.SecurityEvents),
+      },
+      { path: 'bans', title: 'Bans · Apiary', loadComponent: () => import('./protection/bans-page').then((m) => m.BansPage) },
       { path: 'stacks', title: 'Stacks · Apiary', loadComponent: () => import('./stacks/stack-list').then((m) => m.StackList) },
       {
         path: 'stacks/:name',

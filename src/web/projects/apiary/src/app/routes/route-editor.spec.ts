@@ -7,6 +7,7 @@ import { CertificateSummary, DnsProviderView, ProjectView, RouteView, TrustedPro
 import { Auth } from '../auth/auth';
 import { appMessages } from '../errors/app-messages';
 import { nextRequest } from '../testing/backend';
+import { aRouteProtection } from '../testing/protection-builders';
 import { aCertificate, aCluster, aDnsProvider, aProblem, aProject, aRoute, aSignedInUser, aTrustedProxy } from '../testing/builders';
 import { byLabel, byRole, choose, errorOf, settle, textOf, type } from '../testing/dom';
 import { ClosingDialog } from '../testing/closing-dialog';
@@ -51,6 +52,8 @@ async function render(
   backend.match('/api/trusted-proxies/list').forEach((request) => request.flush(trustedProxies));
   if (existing) {
     (await nextRequest(backend, '/api/redirects/list')).flush([]);
+    (await nextRequest(backend, '/api/protection/get-route')).flush(aRouteProtection({ routeId: existing.id }));
+    (await nextRequest(backend, '/api/protection/list-rules')).flush([]);
   }
   await settle(fixture);
   return { fixture, backend };

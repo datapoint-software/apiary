@@ -1,0 +1,47 @@
+<form class="ap-dialog ap-dialog-lg" role="dialog" aria-labelledby="turn-on-title" [apForm]="turnOn" #turnOnForm="apForm" (submit)="confirm(turnOnForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="turn-on-title">{{ 'Turn on protection?' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-stack">
+    <ap-error-summary verb="turn it on" />
+    <p style="margin: 0">
+      {{ 'Every route that follows the cluster’s mode starts blocking what it now only logs. Here’s what that would have meant in the last 24 hours:' | t }}
+    </p>
+    @if (rows().length) {
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <caption class="ap-sr">{{ 'Requests that would have been blocked, per route' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Route' | t }}</th>
+              <th scope="col">{{ 'Level' | t }}</th>
+              <th scope="col" class="ap-num">{{ 'Would have blocked' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td class="ap-data">{{ row.label }}</td>
+                <td>{{ row.level | t }}</td>
+                <td class="ap-num">{{ row.count.toLocaleString() }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="ap-muted" style="margin: 0">{{ 'Nothing would have been blocked.' | t }}</p>
+    }
+    <p class="ap-caption" style="margin: 0">
+      {{ 'A route can keep monitoring on its own: open it and set its mode to Only log it. You can go back to monitoring at any time.' | t }}
+    </p>
+    <p class="ap-caption" style="margin: 0">
+      {{ 'Blocking adds bans, which keep visitors’ addresses on every replica and in backups until they end. Your use of protection is covered by Datapoint’s terms and conditions.' | t }}
+      <a routerLink="/protection" fragment="visitor-data" (click)="dialog.close()">{{ 'What protection keeps about visitors' | t }}</a>
+    </p>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Keep monitoring' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="turnOn().submitting()">{{ (turnOn().submitting() ? 'Turning on…' : 'Turn on protection') | t }}</button>
+  </div>
+</form>

@@ -1,0 +1,46 @@
+<form class="ap-dialog" role="dialog" aria-labelledby="exception-title" [apForm]="exception" #exceptionForm="apForm" (submit)="add(exceptionForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="exception-title">{{ 'Add an exception to {route}' | t: { route: data.label } }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="add it" />
+    <ap-field [label]="'Skip' | t" [field]="exception.skip" [help]="skipHelp() | t">
+      <select class="ap-select" [formField]="exception.skip" cdkFocusInitial>
+        @for (choice of choices(); track choice.value) {
+          <option [value]="choice.value">{{ choice.label }}</option>
+        }
+      </select>
+    </ap-field>
+    <fieldset class="ap-field" style="border: 0; margin: 0; padding: 0">
+      <legend class="ap-label">{{ 'For' | t }}</legend>
+      <div class="ap-stack" style="gap: 10px">
+        <label class="ap-choice">
+          <input class="ap-radio" type="radio" value="path" [formField]="exception.kind" />
+          <span class="ap-choice-text"><span>{{ 'Requests under a path' | t }}</span><span class="ap-help">{{ 'The path and everything under it, from anyone.' | t }}</span></span>
+        </label>
+        <label class="ap-choice">
+          <input class="ap-radio" type="radio" value="addresses" [formField]="exception.kind" />
+          <span class="ap-choice-text"
+            ><span>{{ 'Requests from addresses' | t }}</span><span class="ap-help">{{ 'For monitoring services, partners or a penetration test.' | t }}</span></span
+          >
+        </label>
+      </div>
+    </fieldset>
+    @if (isPath()) {
+      <ap-field [label]="'Path' | t" [field]="exception.path">
+        <input class="ap-input ap-data" [formField]="exception.path" autocomplete="off" spellcheck="false" autocapitalize="none" />
+      </ap-field>
+    } @else {
+      <ap-field [label]="'Addresses' | t" [field]="exception.addresses" [help]="'One address or range per line, IPv4 or IPv6.' | t">
+        <textarea class="ap-input ap-data" rows="3" [formField]="exception.addresses" spellcheck="false"></textarea>
+      </ap-field>
+    }
+    <ap-field [label]="'Why' | t" [field]="exception.note" [help]="'So whoever reads this later knows why it’s safe.' | t">
+      <input class="ap-input" [formField]="exception.note" placeholder="Feed readers fetch /feed with scripts" />
+    </ap-field>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="primary" type="submit" [disabled]="exception().submitting()">{{ (exception().submitting() ? 'Adding…' : 'Add exception') | t }}</button>
+  </div>
+</form>

@@ -1,0 +1,15 @@
+<fieldset class="ap-levels">
+  <legend class="ap-sr">{{ 'Protection level' | t }}</legend>
+  @for (level of levels; track level) {
+    <label class="ap-level" [class.ap-level-on]="selected() === level">
+      <input apWrite type="radio" [name]="name()" [value]="level" [checked]="selected() === level" [disabled]="disabled()" (change)="choose(level)" />
+      <span class="ap-level-name">
+        {{ names[level] | t }}
+        @if (level === 'standard') {
+          <span class="ap-tag">{{ 'Recommended' | t }}</span>
+        }
+      </span>
+      <span class="ap-level-text">{{ texts[level] | t }}</span>
+    </label>
+  }
+</fieldset>

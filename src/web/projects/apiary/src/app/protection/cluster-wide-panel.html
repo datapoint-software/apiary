@@ -1,0 +1,100 @@
+<section class="ap-panel" aria-labelledby="every-route-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-2" id="every-route-title">{{ 'For every route' | t }}</h2>
+      <p class="ap-panel-desc">{{ 'Checked on every connection at every level, even Off, before Apiary knows which route it’s for.' | t }}</p>
+    </div>
+    <button apWrite apButton type="button" (click)="editLimits()">{{ 'Edit limits…' | t }}</button>
+  </div>
+  <div class="ap-panel-body">
+    <dl class="ap-kv">
+      @for (row of limitRows(); track row.label) {
+        <dt>{{ row.label | t }}</dt>
+        <dd>
+          <span class="ap-data">{{ row.value }}</span>
+          @if (row.help) {
+            <span class="ap-muted"> {{ row.help | t }}</span>
+          }
+        </dd>
+      }
+      <dt>{{ 'TLS versions' | t }}</dt>
+      <dd>{{ tlsText() | t }}</dd>
+      <dt>{{ 'Unknown hostnames' | t }}</dt>
+      <dd>{{ unknownHostsText() | t }}</dd>
+      <dt>{{ 'Stream resets' | t }}</dt>
+      <dd>{{ 'Limited by the web server itself, which stops Rapid Reset and similar HTTP/2 floods' | t }}</dd>
+      <dt>{{ 'Malformed requests' | t }}</dt>
+      <dd>{{ 'Always refused: conflicting lengths, line breaks in headers, encoded slashes and .. in paths' | t }}</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="ap-panel" aria-labelledby="address-lists-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-2" id="address-lists-title">{{ 'Address lists' | t }}</h2>
+      <p class="ap-panel-desc">
+        {{ 'Lists of known bad addresses that you choose, such as abuse or Tor exit lists. Each replica downloads them every 6 hours. Apiary ships none: each list is under its own terms, which you accept by adding it.' | t }}
+      </p>
+    </div>
+    <button apWrite apButton type="button" (click)="addList()">{{ 'Add a list…' | t }}</button>
+  </div>
+  @if (listRows().length) {
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <caption class="ap-sr">{{ 'Address lists' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'List' | t }}</th>
+            <th scope="col">{{ 'Addresses from it' | t }}</th>
+            <th scope="col" class="ap-num">{{ 'Entries' | t }}</th>
+            <th scope="col">{{ 'Downloaded' | t }}</th>
+            <th scope="col" class="ap-col-actions"><span class="ap-sr">{{ 'Actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of listRows(); track row.list.id) {
+            <tr>
+              <td>
+                <div class="ap-cell-main"><strong>{{ row.list.name }}</strong><span class="ap-caption ap-data">{{ row.list.url }}</span></div>
+              </td>
+              <td>{{ row.purpose | t }}</td>
+              <td class="ap-num">{{ row.list.entries.toLocaleString() }}</td>
+              <td class="ap-muted">
+                @if (row.list.error) {
+                  <ap-status tone="warn">{{ 'Download failed' | t }}</ap-status>
+                } @else if (row.downloaded) {
+                  {{ row.downloaded }}
+                } @else {
+                  <ap-status tone="info">{{ 'Downloading' | t }}</ap-status>
+                }
+              </td>
+              <td class="ap-col-actions"><button apWrite apButton size="small" type="button" (click)="removeList(row.list)">{{ 'Remove…' | t }}</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="ap-panel-body"><p class="ap-muted" style="margin: 0">{{ 'No lists. Apiary makes no outbound calls for them until you add one.' | t }}</p></div>
+  }
+</section>
+
+<section class="ap-panel" aria-labelledby="countries-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-2" id="countries-title">{{ 'Countries' | t }}</h2>
+      <p class="ap-panel-desc">{{ 'Routes can allow or block countries once Apiary has a file that maps addresses to countries. Apiary ships none.' | t }}</p>
+    </div>
+  </div>
+  <div class="ap-panel-body ap-stack">
+    @if (view().hasCountryFile) {
+      <p style="margin: 0"><ap-status tone="ok">{{ 'Country file loaded' | t }}</ap-status></p>
+    } @else {
+      <p style="margin: 0"><ap-status tone="off">{{ 'No file' | t }}</ap-status> {{ 'Country rules are unavailable.' | t }}</p>
+      <p class="ap-caption" style="margin: 0">
+        {{ 'Mount an MMDB file into every Apiary container and set Apiary__Protection__CountryFile to its path. The free DB-IP Lite country file works; its CC-BY licence asks you to credit DB-IP where you show the data.' | t }}
+      </p>
+    }
+  </div>
+</section>

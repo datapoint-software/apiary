@@ -12,11 +12,12 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Banner, Button, I18n, Icon, Status, TranslatePipe } from '@datapoint/apiary-ui';
 import {
+  Activity,
   Archive,
+  Ban,
   Bot,
   Cable,
   CornerUpRight,
-  PanelsTopLeft,
   DoorOpen,
   FolderOpen,
   Globe,
@@ -24,11 +25,14 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  ListFilter,
   LogOut,
   MonitorSmartphone,
   PanelLeft,
+  PanelsTopLeft,
   Route,
   ScrollText,
+  Shield,
   ShieldCheck,
   ShieldHalf,
   UserRound,
@@ -37,7 +41,8 @@ import {
 import { needsAttention } from '../certificates/certificate-status';
 import { reloadEvery } from '../api/reload-every';
 import { Api } from '../api/api';
-import { CertificateSummary, DnsProviderView, ProjectView, StackView, TrustedProxyView } from '../api/models';
+import { CertificateSummary, DnsProviderView, ProjectView, ProtectionRuleView, ProtectionView, StackView, TrustedProxyView } from '../api/models';
+import { activeAttacks } from '../protection/attack-scopes';
 import { isFailing } from '../dns-providers/dns-names';
 import { Auth } from '../auth/auth';
 import { ClusterStatus } from '../cluster/cluster-status';
@@ -124,6 +129,9 @@ export class Shell {
   private readonly stacks = httpResource<StackView[]>(() => this.api.query('stacks.list'), { defaultValue: [] });
   private readonly proxies = httpResource<TrustedProxyView[]>(() => this.api.query('trusted-proxies.list'), { defaultValue: [] });
   private readonly dnsProviders = httpResource<DnsProviderView[]>(() => this.api.query('dns-providers.list'), { defaultValue: [] });
+  private readonly protection = httpResource<ProtectionView>(() => this.api.query('protection.get'));
+  private readonly protectionRules = httpResource<ProtectionRuleView[]>(() => this.api.query('protection.list-rules'), { defaultValue: [] });
+  private readonly protectionRefresh = reloadEvery(this.protection, 60_000);
 
   protected readonly groups = computed<readonly NavGroup[]>(() => {
     const t = (text: string) => this.i18n.t(text);
@@ -167,6 +175,7 @@ export class Shell {
           { icon: PanelsTopLeft, label: t('Visitor pages'), link: '/visitor-pages' },
         ],
       },
+      this.protectionGroup(t),
       {
         title: t('Access'),
         items: [
@@ -207,6 +216,21 @@ export class Shell {
       },
     ];
   });
+
+  private protectionGroup(t: (text: string) => string): NavGroup {
+    const view = this.protection.hasValue() ? this.protection.value() : undefined;
+    const now = Date.now();
+    const isAlerting = !!view && (view.mode === 'monitor' || activeAttacks(view, now).length > 0);
+    return {
+      title: t('Protection'),
+      items: [
+        { icon: Shield, label: t('Protection'), link: '/protection', warn: isAlerting },
+        { icon: Activity, label: t('Security events'), link: '/security-events' },
+        { icon: Ban, label: t('Bans'), link: '/bans', count: view?.stats.bans || undefined },
+        { icon: ListFilter, label: t('Rules'), link: '/protection/rules', count: this.protectionRules.value().length || undefined },
+      ],
+    };
+  }
 
   constructor() {
     const onChange = (event: MediaQueryListEvent) => this.isPhone.set(event.matches);

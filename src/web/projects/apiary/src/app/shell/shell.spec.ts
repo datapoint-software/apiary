@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { ClusterView, Role } from '../api/models';
 import { Auth } from '../auth/auth';
 import { Answers, answerAll } from '../testing/answer-all';
+import { aProtectionView } from '../testing/protection-builders';
 import { nextRequest } from '../testing/backend';
 import {
   aCertificate,
@@ -45,6 +46,8 @@ const quiet: Answers = {
   '/api/trusted-proxies/list': [],
   '/api/dns-providers/list': [],
   '/api/cluster/status': aCluster(),
+  '/api/protection/get': aProtectionView(),
+  '/api/protection/list-rules': [],
 };
 
 interface Rendered {
@@ -124,6 +127,10 @@ describe('Shell', () => {
       'DNS providers',
       'Redirects',
       'Visitor pages',
+      'Protection',
+      'Security events',
+      'Bans',
+      'Rules',
       'Users',
       'Single sign-on',
       'Pipeline tokens',
@@ -158,6 +165,14 @@ describe('Shell', () => {
         c.textContent?.trim(),
       ),
     ).toEqual([', 2', ', 3', ', 5']);
+  });
+
+  it('flags protection while it only logs, and counts bans', async () => {
+    const stats = { blocked: 0, wouldBlock: 9, addresses: 1, bans: 3, wouldBlockByRoute: {}, matchesByReason: {} };
+    const { fixture } = await render({ answers: { '/api/protection/get': aProtectionView({ mode: 'monitor', stats }) } });
+
+    expect(textOf(fixture)).toContain('Protection, needs attention');
+    expect(textOf(fixture)).toMatch(/Bans\s*, 3/);
   });
 
   it('flags a project with routes in trouble', async () => {

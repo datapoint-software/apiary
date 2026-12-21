@@ -179,6 +179,8 @@
 
     <ap-maintenance-section [maintenance]="route.maintenance" [scheduled]="model().maintenance.scheduled" />
 
+    <ap-route-protection-section [routeId]="current()?.id" [label]="heading()" [stack]="lockedBy('protection')" [canWrite]="auth.canOperate()" />
+
     @if (current(); as loaded) {
       <ap-route-danger-zone [route]="loaded" (deleted)="leave()" />
     }

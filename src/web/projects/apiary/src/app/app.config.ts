@@ -21,6 +21,7 @@ import { clusterPortuguese } from './cluster/cluster.pt';
 import { keysPortuguese } from './keys/keys.pt';
 import { overviewPortuguese } from './overview/overview.pt';
 import { projectsPortuguese } from './projects/projects.pt';
+import { protectionPortuguese } from './protection/protection.pt';
 import { proxiesPortuguese } from './proxies/proxies.pt';
 import { redirectsPortuguese } from './redirects/redirects.pt';
 import { routesPortuguese } from './routes/routes.pt';
@@ -57,6 +58,7 @@ export const appConfig: ApplicationConfig = {
     provideTranslations('pt-PT', streamsPortuguese),
     provideTranslations('pt-PT', usersPortuguese),
     provideTranslations('pt-PT', visitorPagesPortuguese),
+    provideTranslations('pt-PT', protectionPortuguese),
     { provide: TitleStrategy, useClass: TranslatedTitles },
     provideAppInitializer(() => inject(LanguageChoice).start()),
   ],

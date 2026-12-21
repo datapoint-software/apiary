@@ -1,0 +1,30 @@
+<form class="ap-dialog" role="dialog" aria-labelledby="ban-title" [apForm]="ban" #banForm="apForm" (submit)="save(banForm)">
+  <div class="ap-dialog-head">
+    <h2 class="ap-h ap-h-2" id="ban-title">{{ 'Ban an address' | t }}</h2>
+  </div>
+  <div class="ap-dialog-body ap-form" style="gap: 16px">
+    <ap-error-summary verb="ban it" />
+    <ap-field
+      [label]="'Address or network' | t"
+      [field]="ban.network"
+      [help]="'An IPv4 address, an IPv4 /24, or an IPv6 /64. A network bans everyone in it, such as a whole office.' | t"
+    >
+      <input class="ap-input ap-data" [formField]="ban.network" placeholder="198.51.100.77" autocomplete="off" spellcheck="false" autocapitalize="none" cdkFocusInitial />
+    </ap-field>
+    <ap-field [label]="'For' | t" [field]="ban.hours" [help]="'For longer, use the deny list.' | t">
+      <select class="ap-select" [formField]="ban.hours">
+        <option value="1">{{ '1 hour' | t }}</option>
+        <option value="24">{{ '24 hours' | t }}</option>
+        <option value="168">{{ '7 days' | t }}</option>
+        <option value="720">{{ '30 days' | t }}</option>
+      </select>
+    </ap-field>
+    <ap-field [label]="'Why' | t" [field]="ban.note" [optional]="true">
+      <input class="ap-input" [formField]="ban.note" placeholder="Scraping prices every few seconds" />
+    </ap-field>
+  </div>
+  <div class="ap-dialog-foot">
+    <button apButton="ghost" type="button" (click)="dialog.close()">{{ 'Cancel' | t }}</button>
+    <button apButton="danger" type="submit" [disabled]="ban().submitting()">{{ (ban().submitting() ? 'Banning…' : 'Ban address') | t }}</button>
+  </div>
+</form>

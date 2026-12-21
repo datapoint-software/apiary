@@ -1,0 +1,28 @@
+<div class="ap-panel-body ap-stack" style="border-top: 1px solid var(--line)">
+  <div class="ap-row" style="justify-content: space-between">
+    <div>
+      <strong>{{ 'Exceptions' | t }}</strong>
+      <p class="ap-caption" style="margin: 0">{{ 'Paths or addresses that skip one protection, or all of them.' | t }}</p>
+    </div>
+    @if (canWrite()) {
+      <button apWrite apButton size="small" type="button" (click)="add()">{{ 'Add an exception…' | t }}</button>
+    }
+  </div>
+  @if (rows().length) {
+    <ul class="ap-list" style="margin: 0; padding: 0; list-style: none">
+      @for (row of rows(); track row.exception.id) {
+        <li class="ap-list-row">
+          <div class="ap-list-text">
+            <span
+              ><strong>{{ row.skip }}</strong> {{ 'skipped for' | t }} <span class="ap-data">{{ row.target }}</span></span
+            >
+            <span class="ap-caption">{{ row.exception.note }}</span>
+          </div>
+          @if (canWrite()) {
+            <button apWrite apButton size="small" type="button" (click)="remove(row)">{{ 'Remove…' | t }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

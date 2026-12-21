@@ -538,3 +538,181 @@ export interface DnsProviderSaveResult {
   readonly id: string;
   readonly test: DnsProviderTestView;
 }
+
+export type ProtectionLevel = 'off' | 'basic' | 'standard' | 'strict';
+export type AppliedLevel = ProtectionLevel | 'underAttack';
+export type ProtectionMode = 'enforce' | 'monitor';
+export type ProtectionSource = 'cluster' | 'project' | 'route';
+export type SecurityOutcome = 'blocked' | 'wouldBlock' | 'allowed' | 'challenged' | 'banned';
+
+export interface UnderAttack {
+  readonly at: string;
+  readonly until: string;
+  readonly by: string | null;
+}
+
+export interface ConnectionLimits {
+  readonly headerTimeoutSeconds: number;
+  readonly minimumBytesPerSecond: number;
+  readonly connectionsPerAddress: number;
+  readonly streamsPerConnection: number;
+  readonly headerKilobytes: number;
+}
+
+export interface ProtectionStats {
+  readonly blocked: number;
+  readonly wouldBlock: number;
+  readonly addresses: number;
+  readonly bans: number;
+  readonly wouldBlockByRoute: Readonly<Record<string, number>>;
+  readonly matchesByReason: Readonly<Record<string, number>>;
+}
+
+export interface ProjectProtectionView {
+  readonly projectId: string;
+  readonly name: string;
+  readonly level: ProtectionLevel | null;
+  readonly mode: ProtectionMode | null;
+  readonly attack: UnderAttack | null;
+}
+
+export interface RouteProtectionSummary {
+  readonly routeId: string;
+  readonly projectId: string;
+  readonly host: string;
+  readonly path: string;
+  readonly level: AppliedLevel;
+  readonly levelSource: ProtectionSource;
+  readonly mode: ProtectionMode;
+  readonly modeSource: ProtectionSource;
+  readonly attack: UnderAttack | null;
+  readonly overrides: number;
+  readonly exceptions: number;
+  readonly extras: readonly string[];
+}
+
+export interface ProtectionView {
+  readonly level: ProtectionLevel;
+  readonly mode: ProtectionMode;
+  readonly attack: UnderAttack | null;
+  readonly replicaAttack: UnderAttack | null;
+  readonly limits: ConnectionLimits;
+  readonly tls: 'modern' | 'tls13Only';
+  readonly unknownHosts: 'close' | 'notFoundPage';
+  readonly upgrade: { readonly at: string; readonly version: string } | null;
+  readonly hasCountryFile: boolean;
+  readonly stats: ProtectionStats;
+  readonly projects: readonly ProjectProtectionView[];
+  readonly routes: readonly RouteProtectionSummary[];
+}
+
+export interface ProtectionStateView {
+  readonly id: string;
+  readonly on: boolean;
+  readonly overridden: boolean;
+  readonly note: string | null;
+}
+
+export interface ProtectionExemption {
+  readonly id: string;
+  readonly kind: 'path' | 'addresses';
+  readonly path: string | null;
+  readonly addresses: readonly string[] | null;
+  readonly skip: string;
+  readonly note: string;
+  readonly at: string;
+  readonly by: string | null;
+}
+
+export interface CountryRule {
+  readonly mode: 'allow' | 'block';
+  readonly codes: readonly string[];
+}
+
+export interface RouteExtrasView {
+  readonly countries: CountryRule | null;
+  readonly datacenter: boolean;
+  readonly signIn: { readonly groups: readonly string[]; readonly sendIdentity: boolean } | null;
+  readonly clientCertificates: { readonly subject: string; readonly expires: string; readonly header: string | null; readonly authorityPem: string } | null;
+  readonly paths: readonly string[] | null;
+  readonly contentSecurityPolicy: { readonly policy: string; readonly reportOnly: boolean } | null;
+  readonly json: { readonly depth: number; readonly kilobytes: number } | null;
+}
+
+export interface RouteProtectionView {
+  readonly routeId: string;
+  readonly level: AppliedLevel;
+  readonly levelSource: ProtectionSource;
+  readonly mode: ProtectionMode;
+  readonly modeSource: ProtectionSource;
+  readonly ownLevel: ProtectionLevel | null;
+  readonly ownMode: ProtectionMode | null;
+  readonly attack: UnderAttack | null;
+  readonly protections: readonly ProtectionStateView[];
+  readonly exceptions: readonly ProtectionExemption[];
+  readonly extras: RouteExtrasView;
+  readonly hasCountryFile: boolean;
+  readonly hasSingleSignOn: boolean;
+  readonly hasDatacenterList: boolean;
+}
+
+export interface SecurityEventView {
+  readonly reference: string;
+  readonly minute: string;
+  readonly lastAt: string;
+  readonly outcome: SecurityOutcome;
+  readonly reason: string;
+  readonly routeId: string | null;
+  readonly address: string;
+  readonly country: string | null;
+  readonly count: number;
+  readonly visitorSupplied: { readonly method: string; readonly path: string; readonly userAgent: string | null };
+}
+
+export interface BanView {
+  readonly network: string;
+  readonly reason: string;
+  readonly routeId: string | null;
+  readonly strikes: number;
+  readonly at: string;
+  readonly until: string;
+  readonly by: string | null;
+  readonly note: string | null;
+}
+
+export interface DenyEntryView {
+  readonly id: string;
+  readonly range: string;
+  readonly note: string;
+  readonly at: string;
+  readonly by: string | null;
+  readonly until: string | null;
+}
+
+export interface ProtectionRuleView {
+  readonly id: string;
+  readonly name: string;
+  readonly projectId: string | null;
+  readonly method: string | null;
+  readonly pathMode: 'prefix' | 'regex';
+  readonly path: string;
+  readonly header: string | null;
+  readonly headerValue: string | null;
+  readonly action: 'block' | 'ban' | 'challenge';
+  readonly monitor: boolean;
+  readonly until: string | null;
+  readonly at: string;
+  readonly by: string | null;
+}
+
+export interface AddressListView {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly purpose: 'flag' | 'block' | 'datacenter';
+  readonly at: string;
+  readonly by: string | null;
+  readonly loadedAt: string | null;
+  readonly entries: number;
+  readonly error: string | null;
+}

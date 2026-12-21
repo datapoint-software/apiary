@@ -35,6 +35,7 @@ import { MaintenanceSection } from './maintenance-section';
 import { RequestSizeSection } from './request-size-section';
 import { sizeModel } from './request-size';
 import { TargetsSection } from './targets-section';
+import { RouteProtectionSection } from '../protection/route-protection-section';
 import { RouteDangerZone } from './route-danger-zone';
 import { Auth } from '../auth/auth';
 import { WriteLock } from '../cluster/write-lock';
@@ -46,7 +47,7 @@ import { StackTag } from '../stacks/stack-tag';
 
 @Component({
   selector: 'ap-route-editor',
-  imports: [WriteLock, PageHead, Field, Form, ErrorSummary, FormField, Button, Banner, Status, RouteDangerZone, AccessSection, MaintenanceSection, RequestSizeSection, TargetsSection, PathRedirectsSection, StackBanner, StackTag, RouterLink, TranslatePipe, ChallengeField],
+  imports: [WriteLock, PageHead, Field, Form, ErrorSummary, FormField, Button, Banner, Status, RouteDangerZone, AccessSection, MaintenanceSection, RequestSizeSection, TargetsSection, PathRedirectsSection, StackBanner, StackTag, RouterLink, TranslatePipe, ChallengeField, RouteProtectionSection],
   templateUrl: './route-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

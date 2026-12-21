@@ -1,0 +1,104 @@
+<ap-page-head [heading]="'Bans' | t">
+  <span pageSub>{{
+    'Addresses blocked on every route for a while, because they scanned, guessed passwords or matched a rule. Every replica enforces them. A ban ends by itself; each new one for the same address lasts longer.'
+      | t
+  }}</span>
+  @if (auth.canOperate()) {
+    <button apWrite pageActions apButton="primary" type="button" (click)="addBan()"><ap-icon [icon]="banIcon" />{{ 'Ban an address' | t }}</button>
+  }
+</ap-page-head>
+
+@if (isMonitoring()) {
+  <ap-banner tone="info" [heading]="'Monitor mode' | t">{{ 'Routes that only log don’t ban anyone. Bans by hand and the deny list still apply.' | t }}</ap-banner>
+}
+
+<section class="ap-panel" aria-labelledby="bans-title">
+  <div class="ap-panel-head"><h2 class="ap-h ap-h-2" id="bans-title">{{ 'Active bans' | t }}</h2></div>
+  @if (banRows().length) {
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <caption class="ap-sr">{{ 'Active bans' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Address' | t }}</th>
+            <th scope="col">{{ 'Why' | t }}</th>
+            <th scope="col">{{ 'Seen on' | t }}</th>
+            <th scope="col">{{ 'Ends' | t }}</th>
+            <th scope="col" class="ap-col-actions"><span class="ap-sr">{{ 'Actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of banRows(); track row.ban.network) {
+            <tr>
+              <td class="ap-data">{{ row.ban.network }}</td>
+              <td>
+                <div class="ap-cell-main">{{ row.why }}<span class="ap-caption">{{ row.detail }}</span></div>
+              </td>
+              <td class="ap-data ap-muted">{{ row.seenOn }}</td>
+              <td class="ap-muted">{{ row.ends }}</td>
+              <td class="ap-col-actions">
+                @if (auth.canOperate()) {
+                  <button apWrite apButton size="small" type="button" (click)="lift(row.ban)">{{ 'Lift' | t }}</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (isMonitoring()) {
+    <ap-empty-state [heading]="'No one is banned' | t">{{ 'Apiary bans addresses once protection is turned on.' | t }}</ap-empty-state>
+  } @else {
+    <ap-empty-state [heading]="'No one is banned' | t">{{ 'Addresses that scan your sites or guess passwords are banned here automatically.' | t }}</ap-empty-state>
+  }
+</section>
+
+<section class="ap-panel" aria-labelledby="deny-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-2" id="deny-title">{{ 'Deny list' | t }}</h2>
+      <p class="ap-panel-desc">
+        {{ 'Addresses and ranges that never reach any route, even at level Off.' | t }}
+        @if (!auth.canAdminister()) {
+          {{ 'Only Administrators can change it.' | t }}
+        }
+      </p>
+    </div>
+    @if (auth.canAdminister()) {
+      <button apWrite apButton type="button" (click)="addDeny()">{{ 'Add to deny list…' | t }}</button>
+    }
+  </div>
+  @if (denyRows().length) {
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <caption class="ap-sr">{{ 'Deny list' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Address or range' | t }}</th>
+            <th scope="col">{{ 'Why' | t }}</th>
+            <th scope="col">{{ 'Added' | t }}</th>
+            <th scope="col">{{ 'Ends' | t }}</th>
+            <th scope="col" class="ap-col-actions"><span class="ap-sr">{{ 'Actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of denyRows(); track row.entry.id) {
+            <tr>
+              <td class="ap-data">{{ row.entry.range }}</td>
+              <td>{{ row.entry.note }}</td>
+              <td class="ap-muted">{{ row.added }}</td>
+              <td class="ap-muted">{{ row.ends }}</td>
+              <td class="ap-col-actions">
+                @if (auth.canAdminister()) {
+                  <button apWrite apButton size="small" type="button" (click)="removeDeny(row.entry)">{{ 'Remove…' | t }}</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="ap-panel-body"><p class="ap-muted" style="margin: 0">{{ 'Nothing on it.' | t }}</p></div>
+  }
+</section>

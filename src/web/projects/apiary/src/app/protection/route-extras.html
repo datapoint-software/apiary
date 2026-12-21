@@ -1,0 +1,28 @@
+<div class="ap-panel-body ap-stack" style="border-top: 1px solid var(--line)">
+  <div>
+    <strong>{{ 'Extras' | t }}</strong>
+    <p class="ap-caption" style="margin: 0">{{ 'Apply at any level, even Off.' | t }}</p>
+  </div>
+  <ul class="ap-list" style="margin: 0; padding: 0; list-style: none">
+    @for (row of rows(); track row.kind) {
+      <li class="ap-list-row">
+        <div class="ap-list-text">
+          <strong>{{ row.name | t }}</strong>
+          @if (row.summary !== null) {
+            <span class="ap-caption ap-data">{{ row.summary }}</span>
+          } @else {
+            <span class="ap-caption">{{ 'Off' | t }}</span>
+          }
+        </div>
+        @if (canWrite()) {
+          <div class="ap-row" style="flex-wrap: nowrap">
+            @if (row.summary !== null) {
+              <button apWrite apButton size="small" type="button" (click)="turnOff(row)">{{ 'Turn off' | t }}</button>
+            }
+            <button apWrite apButton size="small" type="button" (click)="edit(row)">{{ (row.summary === null ? 'Turn on…' : 'Edit…') | t }}</button>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</div>

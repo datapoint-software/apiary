@@ -1,0 +1,81 @@
+<ap-page-head [heading]="'Security events' | t">
+  <span pageSub>{{
+    'Requests that protection blocked, banned, or would have blocked in monitor mode, from every replica. Each replica keeps the last 24 hours; your log pipeline keeps them longer.'
+      | t
+  }}</span>
+</ap-page-head>
+
+@if (view(); as view) {
+  <ap-protection-banners [view]="view" [showAttacks]="false" />
+}
+
+<section class="ap-panel" aria-labelledby="events-title">
+  <div class="ap-panel-head">
+    <h2 class="ap-h ap-h-2 ap-sr" id="events-title">{{ 'Events' | t }}</h2>
+    <div class="ap-row" style="gap: 12px; flex-wrap: wrap">
+      <div class="ap-seg" role="group" [attr.aria-label]="'Show' | t">
+        @for (choice of filters; track choice[0]) {
+          <button type="button" [attr.aria-pressed]="filter() === choice[0]" (click)="filter.set(choice[0])">{{ choice[1] | t }}</button>
+        }
+      </div>
+      <select class="ap-select" style="width: 260px" [attr.aria-label]="'Route' | t" (change)="setRoute($event)">
+        <option value="">{{ 'All routes' | t }}</option>
+        @for (choice of routeChoices(); track choice.id) {
+          <option [value]="choice.id" [selected]="routeId() === choice.id">{{ choice.label }}</option>
+        }
+      </select>
+      <input
+        class="ap-input ap-data"
+        type="search"
+        style="width: 260px"
+        [attr.aria-label]="'Reference' | t"
+        [placeholder]="'Reference, such as ap-7a6e1' | t"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="reference()"
+        (change)="setReference($event)"
+      />
+    </div>
+  </div>
+  @if (rows().length) {
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <caption class="ap-sr">{{ 'Security events, newest first' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Time' | t }}</th>
+            <th scope="col">{{ 'Route' | t }}</th>
+            <th scope="col">{{ 'Address' | t }}</th>
+            <th scope="col">{{ 'Request' | t }}</th>
+            <th scope="col">{{ 'Why' | t }}</th>
+            <th scope="col">{{ 'Result' | t }}</th>
+            <th scope="col" class="ap-num">{{ 'Times' | t }}</th>
+            <th scope="col" class="ap-col-actions"><span class="ap-sr">{{ 'Actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.event.reference) {
+            <tr>
+              <td class="ap-muted" style="white-space: nowrap">{{ row.ago }}</td>
+              <td class="ap-data">{{ row.host }}</td>
+              <td class="ap-data">{{ row.event.address }}</td>
+              <td>
+                <span class="ap-data ap-trunc" [title]="row.event.visitorSupplied.method + ' ' + row.event.visitorSupplied.path"
+                  >{{ row.event.visitorSupplied.method }} {{ row.event.visitorSupplied.path }}</span
+                >
+              </td>
+              <td>{{ row.why }}</td>
+              <td><ap-status [tone]="outcomeTones[row.event.outcome]">{{ outcomeNames[row.event.outcome] | t }}</ap-status></td>
+              <td class="ap-num">{{ row.event.count.toLocaleString() }}</td>
+              <td class="ap-col-actions"><button apButton size="small" type="button" (click)="open(row)">{{ 'Details' | t }}</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (isFiltered()) {
+    <ap-empty-state [heading]="'Nothing here' | t">{{ 'No events match. Choose All and clear the reference to see everything.' | t }}</ap-empty-state>
+  } @else {
+    <ap-empty-state [heading]="'Nothing here' | t">{{ 'No request has been blocked in the last 24 hours.' | t }}</ap-empty-state>
+  }
+</section>

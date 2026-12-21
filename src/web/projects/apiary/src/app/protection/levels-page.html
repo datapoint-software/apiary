@@ -1,0 +1,82 @@
+<ap-page-head [heading]="'What each level does' | t" [crumbs]="crumbs()">
+  <span pageSub>{{ 'Each level adds to the one before it. Routes can turn single protections on or off, and add exceptions for paths or addresses.' | t }}</span>
+</ap-page-head>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+  @for (level of columns; track level) {
+    <div class="ap-panel ap-stat">
+      <span class="ap-overline">{{ names[level] | t }}</span><span style="margin-top: 6px">{{ texts[level] | t }}</span>
+    </div>
+  }
+</div>
+
+<section class="ap-panel" aria-labelledby="levels-table-title">
+  <div class="ap-panel-head"><h2 class="ap-h ap-h-2" id="levels-table-title">{{ 'Protections' | t }}</h2></div>
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <caption class="ap-sr">{{ 'Protections turned on by each level' | t }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Protection' | t }}</th>
+          @for (level of columns; track level) {
+            <th scope="col" class="ap-cell-center">{{ names[level] | t }}</th>
+          }
+        </tr>
+      </thead>
+      @for (entry of groups; track entry.group) {
+        <tbody>
+          <tr class="ap-group">
+            <td colspan="5"><span class="ap-group-title">{{ entry.group | t }}</span></td>
+          </tr>
+          @for (row of entry.rows; track row.id) {
+            <tr>
+              <td>
+                <div class="ap-cell-main">
+                  <strong>{{ row.name | t }}</strong><span class="ap-caption" style="white-space: normal; max-width: 56ch">{{ row.help | t }}</span>
+                </div>
+              </td>
+              @for (cell of row.cells; track cell.level) {
+                <td class="ap-cell-center" [class.ap-data]="!!cell.value" [class.ap-muted]="!cell.on && !cell.value">
+                  @if (cell.on) {
+                    <ap-icon [icon]="checkIcon" /><span class="ap-sr">{{ 'On' | t }}</span>
+                  } @else {
+                    {{ cell.value ? (cell.value | t) : '–' }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+</section>
+
+<section class="ap-panel" aria-labelledby="levels-extras-title">
+  <div class="ap-panel-head">
+    <div>
+      <h2 class="ap-h ap-h-2" id="levels-extras-title">{{ 'Also available on any route' | t }}</h2>
+      <p class="ap-panel-desc">{{ 'Not part of any level, since they need something from you.' | t }}</p>
+    </div>
+  </div>
+  <div class="ap-panel-body">
+    <dl class="ap-kv">
+      <dt>{{ 'Allowed addresses' | t }}</dt>
+      <dd>{{ 'Only these addresses reach the route.' | t }}</dd>
+      <dt>{{ 'Password' | t }}</dt>
+      <dd>{{ 'A shared password for demos and previews.' | t }}</dd>
+      <dt>{{ 'Sign in first' | t }}</dt>
+      <dd>{{ 'Visitors sign in with your single sign-on provider before they reach the app, which gets their identity in headers.' | t }}</dd>
+      <dt>{{ 'Client certificates' | t }}</dt>
+      <dd>{{ 'Only clients with a certificate from your certificate authority reach the route.' | t }}</dd>
+      <dt>{{ 'Countries' | t }}</dt>
+      <dd>{{ 'Allow or block countries, once a country file is mounted.' | t }}</dd>
+      <dt>{{ 'Only these paths' | t }}</dt>
+      <dd>{{ 'Requests outside the listed paths get a 404, for APIs.' | t }}</dd>
+      <dt>{{ 'Rules' | t }}</dt>
+      <dd>
+        <p style="margin: 0">{{ 'Your own conditions, such as blocking one endpoint until a fix is deployed.' | t }} <a routerLink="/protection/rules">{{ 'See Rules' | t }}</a></p>
+      </dd>
+    </dl>
+  </div>
+</section>
