@@ -1,4 +1,5 @@
 using System.Globalization;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Streams;
 using Datapoint.Apiary.Management.Stacks;
 
@@ -7,7 +8,7 @@ namespace Datapoint.Apiary.Stacks;
 public sealed class StackLabels
 {
     public const string Prefix = "apiary.";
-    private static readonly string[] s_routeSettings = ["host", "port", "path", "timeout", "rate-limit", "project"];
+    private static readonly string[] s_routeSettings = ["host", "port", "path", "timeout", "rate-limit", "protection", "project"];
     private static readonly string[] s_streamSettings = ["protocol", "listen", "port", "project"];
     private static readonly string[] s_redirectSettings = ["from", "path", "to", "status", "keep-path", "project"];
     private readonly List<DeclaredRoute> _routes = [];
@@ -96,13 +97,24 @@ public sealed class StackLabels
     {
         var host = settings.Required("host");
         var port = settings.Number("port", required: true);
+        var protection = Protection(settings);
         if (host is null || port is null)
         {
             return;
         }
 
-        _routes.Add(new DeclaredRoute(name, service, host, port.Value, settings.Optional("path") ?? "/", project, settings.Number("timeout"), settings.Number("rate-limit")));
+        _routes.Add(new DeclaredRoute(name, service, host, port.Value, settings.Optional("path") ?? "/", project, settings.Number("timeout"), settings.Number("rate-limit"), protection));
     }
+
+    private static ProtectionLevel? Protection(Settings settings) => settings.Optional("protection")?.ToLowerInvariant() switch
+    {
+        null => null,
+        "basic" => ProtectionLevel.Basic,
+        "standard" => ProtectionLevel.Standard,
+        "strict" => ProtectionLevel.Strict,
+        "off" => settings.Fail<ProtectionLevel?>("protection", "can't be off. Turn protection off in Apiary, where it's audited"),
+        _ => settings.Fail<ProtectionLevel?>("protection", "is basic, standard or strict"),
+    };
 
     private void DeclareStream(string service, string name, Settings settings, string? project)
     {

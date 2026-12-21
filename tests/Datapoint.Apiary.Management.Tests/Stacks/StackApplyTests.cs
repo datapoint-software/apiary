@@ -1,10 +1,12 @@
 using Datapoint.Apiary.Cluster.Audit;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Redirects;
 using Datapoint.Apiary.Cluster.Routes;
 using Datapoint.Apiary.Cluster.Stacks;
 using Datapoint.Apiary.Cluster.Streams;
 using Datapoint.Apiary.Cluster.Users;
 using Datapoint.Apiary.Management.Errors;
+using Datapoint.Apiary.Management.Protection;
 using Datapoint.Apiary.Management.Stacks;
 using Datapoint.Mediator.Authorization;
 using static Datapoint.Apiary.Testing.Builders.StateBuilders;
@@ -41,6 +43,25 @@ public sealed class StackApplyTests : IDisposable
         await _host.SendAsync(AnApply(routes: [AWebRoute() with { TimeoutSeconds = 60 }]));
 
         Assert.Equal(["host", "path", "targets", "timeout"], Assert.Single(_host.State.Routes.Values).Stack!.Fields);
+    }
+
+    [Fact]
+    public async Task A_protection_label_sets_the_route_s_level_and_locks_it()
+    {
+        await _host.SendAsync(AnApply(routes: [AWebRoute() with { Protection = ProtectionLevel.Strict }]));
+
+        var route = Assert.Single(_host.State.Routes.Values);
+        Assert.Equal(ProtectionLevel.Strict, route.Protection!.Level);
+        _host.SignedIn(Role.Operator);
+        Assert.Contains($"Level: {ErrorCodes.RouteDeclaredInStack}", await _host.ErrorsAsync(new SetRouteProtection(route.Id, ProtectionLevel.Off)));
+    }
+
+    [Fact]
+    public async Task A_protection_label_can_t_turn_protection_off()
+    {
+        Assert.Contains(
+            $"Routes[0].Protection: {ErrorCodes.ProtectionLabelLevel}",
+            await _host.ErrorsAsync(AnApply(routes: [AWebRoute() with { Protection = ProtectionLevel.Off }])));
     }
 
     [Fact]

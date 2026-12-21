@@ -1,3 +1,4 @@
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Streams;
 using Datapoint.Apiary.Stacks;
 
@@ -23,16 +24,18 @@ public sealed class StackFileReaderTests
                     apiary.route.api.path: /api
                     apiary.route.api.port: 9000
                     apiary.route.api.timeout: 120
+                    apiary.route.api.protection: Strict
                     com.example.team: shop
             """);
 
         Assert.Empty(file.Errors);
         Assert.Equal(1, file.Services);
-        Assert.Equal(7, file.Labels);
+        Assert.Equal(8, file.Labels);
         var site = Assert.Single(file.Routes, r => r.Name == "site");
         Assert.Equal(("web", "shop.example.com", 8080, "/", "Shop"), (site.Service, site.Host, site.Port, site.Path, site.Project));
         var api = Assert.Single(file.Routes, r => r.Name == "api");
-        Assert.Equal(("/api", 120), (api.Path, api.TimeoutSeconds));
+        Assert.Equal(("/api", 120, ProtectionLevel.Strict), (api.Path, api.TimeoutSeconds, api.Protection));
+        Assert.Null(site.Protection);
     }
 
     [Fact]
@@ -109,6 +112,8 @@ public sealed class StackFileReaderTests
     [InlineData("apiary.stream.db.listen: many", "web: apiary.stream.db.listen is a whole number.")]
     [InlineData("apiary.stream.db.protocol: sctp", "web: apiary.stream.db.protocol is tcp or udp.")]
     [InlineData("apiary.redirect.old.keep-path: yes", "web: apiary.redirect.old.keep-path is true or false.")]
+    [InlineData("apiary.route.site.protection: off", "web: apiary.route.site.protection can't be off.")]
+    [InlineData("apiary.route.site.protection: paranoid", "web: apiary.route.site.protection is basic, standard or strict.")]
     public void Mistakes_in_labels_are_reported_with_the_service_and_label(string label, string error)
     {
         var file = Read($"""

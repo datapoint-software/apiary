@@ -26,6 +26,7 @@ public static class ManagementServiceCollectionExtensions
     {
         services.TryAddSingleton<IRouteTelemetry, NoRouteTelemetry>();
         services.TryAddSingleton<IActivityTelemetry, NoActivityTelemetry>();
+        services.TryAddSingleton<Protection.IProtectionEnvironment, Protection.NoProtectionEnvironment>();
         services.AddScoped<StateTransaction>();
         services.AddScoped<ForwardedRequest>();
         services.AddScoped<CurrentUser>();

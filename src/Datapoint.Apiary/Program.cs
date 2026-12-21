@@ -22,6 +22,11 @@ if (args is ["recover", .. var recoverOptions])
     return await RecoverCommand.RunAsync(recoverOptions);
 }
 
+if (args is ["protection", .. var protectionOptions])
+{
+    return await ProtectionCommand.RunAsync(protectionOptions);
+}
+
 if (args is ["apply", .. var applyOptions])
 {
     return await ApplyCommand.RunAsync(applyOptions);

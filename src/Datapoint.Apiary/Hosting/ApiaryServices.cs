@@ -43,6 +43,7 @@ public static class ApiaryServices
         services.AddHostedService<AdminCertificateKeeper>();
         services.AddHostedService<Protection.KestrelLimits>();
         services.AddSingleton<IRouteTelemetry, ClusterRouteTelemetry>();
+        services.AddSingleton<Management.Protection.IProtectionEnvironment, Protection.ClusterProtectionEnvironment>();
         services.AddSingleton<IActivityTelemetry, ClusterActivityTelemetry>();
         var options = section.Get<ApiaryOptions>() ?? new ApiaryOptions();
         services.AddSingleton(new SsoIssuerPolicy(options.AllowHttpSsoIssuer));

@@ -1,4 +1,5 @@
 using Datapoint.Apiary.Cluster.Routes;
+using Datapoint.Apiary.Management.Protection;
 using Datapoint.Apiary.Management.Transactions;
 using Datapoint.Mediator;
 using Datapoint.Mediator.Authorization;
@@ -34,6 +35,7 @@ public sealed class CreateRouteHandler(StateTransaction transaction, TimeProvide
             StrictTransport = command.StrictTransport,
             StrictTransportSubdomains = command.StrictTransport && command.StrictTransportSubdomains,
             Password = RouteNormalization.Password(command.Password, null, now, principals.Principal?.Identity?.Name),
+            Protection = RouteProtectionDefaults.ForNew(transaction.State),
         };
         transaction.Record(new RouteSaved(route));
         transaction.Affects(route.Id, route.ProjectId);

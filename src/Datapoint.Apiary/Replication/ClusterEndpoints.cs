@@ -8,6 +8,8 @@ using Datapoint.Apiary.Cluster.Raft;
 using Datapoint.Apiary.Cluster.State;
 using Datapoint.Apiary.Management.Accounts;
 using Datapoint.Apiary.Management.Transactions;
+using Datapoint.Apiary.Protection;
+using Datapoint.Apiary.Proxy.Protection;
 using Datapoint.Apiary.Proxy.Telemetry;
 using Datapoint.Apiary.Telemetry;
 using Datapoint.Mediator;
@@ -37,6 +39,7 @@ public static class ClusterEndpoints
             points is > 0 and <= ActivityHistory.Minutes && step > 0 && (long)points * step <= ActivityHistory.Minutes
                 ? Results.Json(metrics.Activity.Read(until, points, step), ApiJson.Options)
                 : Results.BadRequest());
+        members.MapGet("/" + ClusterProtectionEnvironment.Path, (ProtectionEvents events) => Results.Json(events.Snapshot(), ApiJson.Options));
         members.MapGet("/challenges/{token}", (string token, RaftClusterState cluster) =>
             cluster.Current.AcmeChallenges.TryGetValue(token, out var challenge) ? Results.Json(challenge, ClusterWireJsonContext.Default.AcmeChallenge) : Results.NotFound());
         return group;

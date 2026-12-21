@@ -1,3 +1,4 @@
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Management.Errors;
 using Datapoint.Apiary.Management.Redirects;
 using Datapoint.Apiary.Management.Routes;
@@ -28,6 +29,7 @@ public sealed class ApplyStackFileValidator : AbstractValidator<ApplyStackFile>
             route.RuleFor(r => r.Project).Must(IsProject).WithErrorCode(ErrorCodes.TooLong);
             route.RuleFor(r => r.TimeoutSeconds).InclusiveBetween(1, RouteRules.MaximumTimeoutSeconds).WithErrorCode(ErrorCodes.Range).When(r => r.TimeoutSeconds is not null);
             route.RuleFor(r => r.RateLimit).InclusiveBetween(1, RouteRules.MaximumRateLimit).WithErrorCode(ErrorCodes.Range).When(r => r.RateLimit is not null);
+            route.RuleFor(r => r.Protection).Must(p => p is null or ProtectionLevel.Basic or ProtectionLevel.Standard or ProtectionLevel.Strict).WithErrorCode(ErrorCodes.ProtectionLabelLevel);
         });
         RuleForEach(a => a.StreamRoutes).ChildRules(stream =>
         {

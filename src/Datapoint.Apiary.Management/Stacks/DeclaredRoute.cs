@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Datapoint.Apiary.Cluster.Protection;
 
 namespace Datapoint.Apiary.Management.Stacks;
 
@@ -10,4 +11,5 @@ public sealed record DeclaredRoute(
     [property: Description("The path prefix, starting with /.")] string Path = "/",
     [property: Description("The name of the project the route belongs to, or null for the stack's project.")] string? Project = null,
     [property: Description("Seconds without any data moving, from 1 to 3600, or null to leave it as it is.")] int? TimeoutSeconds = null,
-    [property: Description("Requests a minute from each client address, from 1 to 100000, or null to leave it as it is.")] int? RateLimit = null);
+    [property: Description("Requests a minute from each client address, from 1 to 100000, or null to leave it as it is.")] int? RateLimit = null,
+    [property: Description("Basic, Standard or Strict, or null to leave it as it is. Off can't be set from a stack; turn it off in Apiary, where it's audited.")] ProtectionLevel? Protection = null);

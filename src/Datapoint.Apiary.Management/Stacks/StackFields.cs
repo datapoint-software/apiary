@@ -8,6 +8,7 @@ public static class StackFields
     public const string Project = "project";
     public const string Timeout = "timeout";
     public const string RateLimit = "rateLimit";
+    public const string Protection = "protection";
     public const string Name = "name";
     public const string Protocol = "protocol";
     public const string Listen = "listen";

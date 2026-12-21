@@ -1,0 +1,16 @@
+using Datapoint.Apiary.Cluster.Protection;
+
+namespace Datapoint.Apiary.Management.Protection;
+
+public sealed record ProtectionView(
+    ProtectionLevel Level,
+    ProtectionMode Mode,
+    UnderAttack? Attack,
+    UnderAttack? ReplicaAttack,
+    ConnectionLimits Limits,
+    TlsVersions Tls,
+    UnknownHosts UnknownHosts,
+    ProtectionUpgrade? Upgrade,
+    bool HasCountryFile,
+    IReadOnlyList<ProjectProtectionView> Projects,
+    IReadOnlyList<RouteProtectionSummary> Routes);

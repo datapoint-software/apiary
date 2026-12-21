@@ -1,5 +1,6 @@
 using System.Globalization;
 using Datapoint.Apiary.Cluster.Projects;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Redirects;
 using Datapoint.Apiary.Cluster.Routes;
 using Datapoint.Apiary.Cluster.Stacks;
@@ -7,6 +8,7 @@ using Datapoint.Apiary.Cluster.State;
 using Datapoint.Apiary.Cluster.Streams;
 using Datapoint.Apiary.Management.Errors;
 using Datapoint.Apiary.Management.Projects;
+using Datapoint.Apiary.Management.Protection;
 using Datapoint.Apiary.Management.Redirects;
 using Datapoint.Apiary.Management.Routes;
 using Datapoint.Apiary.Management.Streams;
@@ -125,6 +127,7 @@ public sealed class StackPlanner(ApiaryState state, StackRecord stack, ApplyStac
             by)
         {
             RateLimit = declared.RateLimit,
+            Protection = RouteProtectionDefaults.ForNew(state, declared.Protection),
             Stack = RouteSource(declared),
         };
         _saves.Add(new RouteSaved(route));
@@ -142,6 +145,7 @@ public sealed class StackPlanner(ApiaryState state, StackRecord stack, ApplyStac
             ProjectId = declared.Project is null ? route.ProjectId : ProjectFor(declared.Project, route.ProjectId),
             TimeoutSeconds = declared.TimeoutSeconds ?? route.TimeoutSeconds,
             RateLimit = declared.RateLimit ?? route.RateLimit,
+            Protection = DeclaredProtection(route, declared),
             Stack = RouteSource(declared),
         };
         var name = RouteName(updated.Host, updated.Path);
@@ -152,6 +156,7 @@ public sealed class StackPlanner(ApiaryState state, StackRecord stack, ApplyStac
             .Field(StackFields.Project, ProjectName(route.ProjectId), ProjectName(updated.ProjectId))
             .Field(StackFields.Timeout, Text(route.TimeoutSeconds), Text(updated.TimeoutSeconds))
             .Field(StackFields.RateLimit, Text(route.RateLimit), Text(updated.RateLimit))
+            .Field(StackFields.Protection, LevelText(route), LevelText(updated))
             .Items;
         Save(changes, Differ(route.Stack, updated.Stack!), new RouteSaved(updated with { ChangedAt = now, ChangedBy = by }));
     }
@@ -285,7 +290,8 @@ public sealed class StackPlanner(ApiaryState state, StackRecord stack, ApplyStac
         StackFields.Host, StackFields.Path, StackFields.Targets,
         .. Set(declared.Project is not null, StackFields.Project),
         .. Set(declared.TimeoutSeconds is not null, StackFields.Timeout),
-        .. Set(declared.RateLimit is not null, StackFields.RateLimit)]);
+        .. Set(declared.RateLimit is not null, StackFields.RateLimit),
+        .. Set(declared.Protection is not null, StackFields.Protection)]);
 
     private StackSource StreamSource(DeclaredStreamRoute declared) => new(stack.Name, declared.Service, declared.Name, [
         StackFields.Name, StackFields.Protocol, StackFields.Listen, StackFields.Target, StackFields.Port,
@@ -331,6 +337,11 @@ public sealed class StackPlanner(ApiaryState state, StackRecord stack, ApplyStac
         state.Projects.TryGetValue(id, out var project) ? project.Name : _newProjects.Values.First(p => p.Id == id).Name;
 
     private static string Targets(IReadOnlyList<RouteTarget> targets) => string.Join(", ", targets.Select(t => $"{t.Host}:{Text(t.Port)}"));
+
+    private static RouteProtection? DeclaredProtection(Route route, DeclaredRoute declared) =>
+        declared.Protection is { } level ? (route.Protection ?? RouteProtection.Inherited) with { Level = level } : route.Protection;
+
+    private static string LevelText(Route route) => route.Protection?.Level?.ToString() ?? "";
 
     private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
 

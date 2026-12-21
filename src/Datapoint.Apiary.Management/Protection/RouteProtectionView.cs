@@ -1,0 +1,16 @@
+using Datapoint.Apiary.Cluster.Protection;
+
+namespace Datapoint.Apiary.Management.Protection;
+
+public sealed record RouteProtectionView(
+    Guid RouteId,
+    AppliedLevel Level,
+    ProtectionSource LevelSource,
+    ProtectionMode Mode,
+    ProtectionSource ModeSource,
+    ProtectionLevel? OwnLevel,
+    ProtectionMode? OwnMode,
+    UnderAttack? Attack,
+    IReadOnlyList<ProtectionStateView> Protections,
+    IReadOnlyList<ProtectionExemption> Exceptions,
+    RouteExtrasView Extras);

@@ -177,6 +177,31 @@ public static class ErrorCodes
     public const string CertificateNameInvalid = "certificate.nameInvalid";
     public const string CertificateHostWithoutRoute = "certificate.hostWithoutRoute";
 
+    public const string ProtectionUnknown = "protection.unknown";
+    public const string ProtectionExceptionNotFound = "protection.exceptionNotFound";
+    public const string ProtectionExceptionsTooMany = "protection.exceptionsTooMany";
+    public const string ProtectionAddressesTooMany = "protection.addressesTooMany";
+    public const string ProtectionAttackHours = "protection.attackHours";
+    public const string ProtectionRuleNotFound = "protection.ruleNotFound";
+    public const string ProtectionRulesTooMany = "protection.rulesTooMany";
+    public const string ProtectionRuleRegex = "protection.ruleRegex";
+    public const string ProtectionDenyNotFound = "protection.denyNotFound";
+    public const string ProtectionDenyDuplicate = "protection.denyDuplicate";
+    public const string ProtectionDenyEverything = "protection.denyEverything";
+    public const string ProtectionBanNotFound = "protection.banNotFound";
+    public const string ProtectionBanNetwork = "protection.banNetwork";
+    public const string ProtectionListNotFound = "protection.listNotFound";
+    public const string ProtectionListUrl = "protection.listUrl";
+    public const string ProtectionListDuplicate = "protection.listDuplicate";
+    public const string ProtectionListsTooMany = "protection.listsTooMany";
+    public const string ProtectionCountryCode = "protection.countryCode";
+    public const string ProtectionNoCountryFile = "protection.noCountryFile";
+    public const string ProtectionNoDatacenterList = "protection.noDatacenterList";
+    public const string ProtectionSignInNeedsSso = "protection.signInNeedsSso";
+    public const string ProtectionAuthorityInvalid = "protection.authorityInvalid";
+    public const string ProtectionCspInvalid = "protection.cspInvalid";
+    public const string ProtectionLabelLevel = "protection.labelLevel";
+
     public static IReadOnlyList<string> All { get; } =
     [
         Internal, InvalidRequest, TooManyRequests, AuthenticationRequired, Forbidden, NoQuorum, NotReady, Upgrading, RecoveryNotNeeded, NotMostRecent, OtherReplica, MajorityElsewhere,
@@ -208,5 +233,9 @@ public static class ErrorCodes
         DnsProviderNotFound, DnsProviderNameTaken, DnsProviderDomainTaken, DnsProviderDomainsTooMany, DnsProviderChallengeZoneOverlaps,
         DnsProviderSecretInvalid, DnsProviderInUse,
         CertificateProviderDoesNotCover, CertificateWildcardNeedsDns, CertificateExists, CertificateNamesTooMany, CertificateNameInvalid, CertificateHostWithoutRoute,
+        ProtectionUnknown, ProtectionExceptionNotFound, ProtectionExceptionsTooMany, ProtectionAddressesTooMany, ProtectionAttackHours, ProtectionRuleNotFound,
+        ProtectionRulesTooMany, ProtectionRuleRegex, ProtectionDenyNotFound, ProtectionDenyDuplicate, ProtectionDenyEverything, ProtectionBanNotFound, ProtectionBanNetwork, ProtectionListNotFound,
+        ProtectionListUrl, ProtectionListDuplicate, ProtectionListsTooMany, ProtectionCountryCode, ProtectionNoCountryFile, ProtectionNoDatacenterList, ProtectionSignInNeedsSso, ProtectionAuthorityInvalid, ProtectionCspInvalid,
+        ProtectionLabelLevel,
     ];
 }
