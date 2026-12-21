@@ -17,6 +17,8 @@ public sealed partial class CertificateSelector : IDisposable
     private readonly Lock _gate = new();
     private Dictionary<string, SslStreamCertificateContext> _contexts = new(StringComparer.Ordinal);
     private FrozenDictionary<string, SslStreamCertificateContext> _byHost = FrozenDictionary<string, SslStreamCertificateContext>.Empty;
+    private FrozenSet<string> _served = FrozenSet<string>.Empty;
+    private FrozenSet<string> _askingForCertificates = FrozenSet<string>.Empty;
     private long _builtAt = -1;
 
     public CertificateSelector(IClusterState cluster, ILogger<CertificateSelector> logger)
@@ -28,19 +30,39 @@ public sealed partial class CertificateSelector : IDisposable
 
     public bool Has(string host) => Current().ContainsKey(host.ToLowerInvariant());
 
-    public SslServerAuthenticationOptions OptionsFor(string? serverName)
+    public SslServerAuthenticationOptions OptionsFor(string? serverName, Func<SslStreamCertificateContext>? unknownHosts = null)
     {
-        if (serverName is null || !Current().TryGetValue(serverName.ToLowerInvariant(), out var context))
+        var host = serverName?.ToLowerInvariant();
+        if (host is not null && Current().TryGetValue(host, out var context))
+        {
+            return Served(host, context);
+        }
+
+        if (unknownHosts is null || _cluster.Current.Protection?.UnknownHosts is not Cluster.Protection.UnknownHosts.NotFoundPage || (host is not null && _served.Contains(host)))
         {
             throw new AuthenticationException("No certificate for this hostname.");
         }
 
+        return new SslServerAuthenticationOptions { ServerCertificateContext = unknownHosts(), EnabledSslProtocols = Protocols() };
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5359", Justification = "Client certificates are checked per route against the route's own authority, in RouteExtrasGate; a certificate the handshake lets through without one only gets a 403.")]
+    private SslServerAuthenticationOptions Served(string host, SslStreamCertificateContext context)
+    {
+        var asking = _askingForCertificates.Contains(host);
         return new SslServerAuthenticationOptions
         {
             ServerCertificateContext = context,
-            EnabledSslProtocols = _cluster.Current.Protection?.Tls is Cluster.Protection.TlsVersions.Tls13Only ? SslProtocols.Tls13 : SslProtocols.Tls12 | SslProtocols.Tls13,
+            EnabledSslProtocols = Protocols(),
+            ClientCertificateRequired = asking,
+            RemoteCertificateValidationCallback = asking ? AcceptClientCertificateForTheRouteToCheck : null,
         };
     }
+
+    private SslProtocols Protocols() =>
+        _cluster.Current.Protection?.Tls is Cluster.Protection.TlsVersions.Tls13Only ? SslProtocols.Tls13 : SslProtocols.Tls12 | SslProtocols.Tls13;
+
+    private static bool AcceptClientCertificateForTheRouteToCheck(object sender, System.Security.Cryptography.X509Certificates.X509Certificate? certificate, System.Security.Cryptography.X509Certificates.X509Chain? chain, SslPolicyErrors errors) => true;
 
     public void Dispose() => _subscription.Dispose();
 
@@ -80,6 +102,8 @@ public sealed partial class CertificateSelector : IDisposable
 
             _contexts = contexts;
             _byHost = byHost.ToFrozenDictionary(StringComparer.Ordinal);
+            _served = Served(state, automatic).Select(s => s.Host).ToFrozenSet(StringComparer.Ordinal);
+            _askingForCertificates = state.Routes.Values.Where(r => r.Protection?.Extras.ClientCertificates is not null).Select(r => r.Host).ToFrozenSet(StringComparer.Ordinal);
             _builtAt = state.Index;
         }
     }

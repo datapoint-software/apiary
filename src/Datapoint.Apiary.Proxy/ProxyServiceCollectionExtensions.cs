@@ -91,6 +91,8 @@ public static class ProxyServiceCollectionExtensions
         services.AddSingleton(_ => new SearchBotVerifier());
         services.AddSingleton<ChallengeTokens>();
         services.AddSingleton<ProtectionPages>();
+        services.AddSingleton<Protection.Countries.CountryDatabase>();
+        services.AddSingleton<ClientCertificateCheck>();
         services.AddSingleton<RouteExtrasGate>();
         services.AddSingleton<ProtectionGate>();
         services.AddSingleton<ProtectionConnections>();

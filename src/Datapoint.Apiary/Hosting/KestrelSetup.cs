@@ -2,6 +2,7 @@ using System.Net;
 using Datapoint.Apiary.Certificates.Selection;
 using Datapoint.Apiary.Cluster.Raft;
 using Datapoint.Apiary.Cluster.State;
+using Datapoint.Apiary.Protection;
 using Datapoint.Apiary.Proxy.Protection;
 using Datapoint.Apiary.Replication;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -24,6 +25,7 @@ public static class KestrelSetup
             var connections = kestrel.ApplicationServices.GetRequiredService<ProtectionConnections>();
             kestrel.ListenAnyIP(options.HttpPort, listen => listen.Use(next => connections.Guard(next, tls: false)));
             var certificates = kestrel.ApplicationServices.GetRequiredService<CertificateSelector>();
+            var unknownHosts = kestrel.ApplicationServices.GetRequiredService<UnknownHostCertificate>();
             kestrel.ListenAnyIP(options.HttpsPort, listen =>
             {
                 listen.Protocols = HttpProtocols.Http1AndHttp2AndHttp3;
@@ -31,7 +33,7 @@ public static class KestrelSetup
                 listen.Use(next => connections.Guard(next, tls: true));
                 listen.UseHttps(new TlsHandshakeCallbackOptions
                 {
-                    OnConnection = connection => ValueTask.FromResult(certificates.OptionsFor(connection.ClientHelloInfo.ServerName)),
+                    OnConnection = connection => ValueTask.FromResult(certificates.OptionsFor(connection.ClientHelloInfo.ServerName, unknownHosts.Context)),
                 });
             });
             var admin = kestrel.ApplicationServices.GetRequiredService<AdminCertificates>();

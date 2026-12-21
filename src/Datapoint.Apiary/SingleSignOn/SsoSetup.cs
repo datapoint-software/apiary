@@ -13,6 +13,7 @@ public static class SsoSetup
         });
         services.AddSingleton<SsoProviders>();
         services.AddSingleton<SsoFlowCookie>();
+        services.AddSingleton<SsoCodeExchange>();
         services.AddScoped<SsoSignIn>();
         return services;
     }

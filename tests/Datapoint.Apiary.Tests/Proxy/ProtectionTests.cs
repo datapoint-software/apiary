@@ -163,6 +163,7 @@ public sealed partial class ProtectionTests : IAsyncLifetime
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.SeeOther, "/cart", HttpStatusCode.OK), (challenge.StatusCode, answer.StatusCode, answer.Headers.Location?.ToString(), passed.StatusCode));
         Assert.Contains("script-src 'sha256-", Header(challenge, "Content-Security-Policy"), StringComparison.Ordinal);
+        Assert.DoesNotContain("apiary-pass", await passed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]

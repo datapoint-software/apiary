@@ -34,8 +34,8 @@ public static class SsoIdTokens
 
     public static bool IsKeyUnknown(TokenValidationResult result) => result.Exception is SecurityTokenSignatureKeyNotFoundException;
 
-    public static bool IsFor(JsonWebToken token, SsoSettings settings, SsoFlow flow) =>
-        !string.IsNullOrEmpty(token.Subject) && Matches(token, "nonce", flow.Nonce) && IsAuthorizedParty(token, settings.ClientId);
+    public static bool IsFor(JsonWebToken token, SsoSettings settings, string nonce) =>
+        !string.IsNullOrEmpty(token.Subject) && Matches(token, "nonce", nonce) && IsAuthorizedParty(token, settings.ClientId);
 
     public static SsoClaims? Read(JsonWebToken token, string groupsClaim)
     {

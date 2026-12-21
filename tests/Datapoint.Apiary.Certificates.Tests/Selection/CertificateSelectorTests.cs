@@ -2,6 +2,7 @@ using System.Security.Authentication;
 using Datapoint.Apiary.Certificates.Bundles;
 using Datapoint.Apiary.Certificates.Selection;
 using Datapoint.Apiary.Cluster.Certificates;
+using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Redirects;
 using Datapoint.Apiary.Cluster.Routes;
 using Datapoint.Apiary.Cluster.State;
@@ -105,6 +106,61 @@ public sealed class CertificateSelectorTests : IDisposable
     public void A_handshake_without_a_hostname_fails()
     {
         Assert.Throws<AuthenticationException>(() => _selector.OptionsFor(null));
+    }
+
+    [Fact]
+    public async Task Unknown_hostnames_get_the_fallback_certificate_only_when_protection_asks_for_the_404_page()
+    {
+        using var fallback = Fallback();
+        Assert.Throws<AuthenticationException>(() => _selector.OptionsFor("unknown.example.com", () => fallback.Context));
+
+        await AppendAsync(new ClusterProtectionSaved(ClusterProtection.NewCluster with { UnknownHosts = UnknownHosts.NotFoundPage }));
+
+        Assert.Same(fallback.Context, _selector.OptionsFor("unknown.example.com", () => fallback.Context).ServerCertificateContext);
+        Assert.Same(fallback.Context, _selector.OptionsFor(null, () => fallback.Context).ServerCertificateContext);
+    }
+
+    [Fact]
+    public async Task A_route_s_hostname_waiting_for_its_certificate_never_gets_the_fallback()
+    {
+        using var fallback = Fallback();
+        await AppendAsync(new RouteSaved(ARoute(host: "shop.example.com")), new ClusterProtectionSaved(ClusterProtection.NewCluster with { UnknownHosts = UnknownHosts.NotFoundPage }));
+
+        Assert.Throws<AuthenticationException>(() => _selector.OptionsFor("shop.example.com", () => fallback.Context));
+    }
+
+    [Fact]
+    public async Task Client_certificates_are_asked_for_only_on_hostnames_whose_route_needs_them()
+    {
+        var route = ARoute(host: "shop.example.com");
+        var extras = new RouteExtras { ClientCertificates = new ClientCertificates("pem", "CN=Devices", DateTimeOffset.UtcNow.AddYears(1), null) };
+        await AppendAsync(
+            new RouteSaved(route), new CertificateSaved(Automatic("shop.example.com")),
+            new RouteSaved(ARoute(host: "blog.example.com")), new CertificateSaved(Automatic("blog.example.com")),
+            new RouteProtectionSaved(route.Id, new RouteProtection { Extras = extras }));
+
+        Assert.True(_selector.OptionsFor("shop.example.com").ClientCertificateRequired);
+        Assert.False(_selector.OptionsFor("blog.example.com").ClientCertificateRequired);
+    }
+
+    private static FallbackCertificate Fallback() => new();
+
+    private sealed class FallbackCertificate : IDisposable
+    {
+        private readonly System.Security.Cryptography.X509Certificates.X509Certificate2 _certificate;
+
+        public FallbackCertificate()
+        {
+            using var key = System.Security.Cryptography.ECDsa.Create();
+            var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=Apiary", key, System.Security.Cryptography.HashAlgorithmName.SHA256);
+            using var created = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+            _certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(created.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12), null);
+            Context = System.Net.Security.SslStreamCertificateContext.Create(_certificate, null, offline: true);
+        }
+
+        public System.Net.Security.SslStreamCertificateContext Context { get; }
+
+        public void Dispose() => _certificate.Dispose();
     }
 
     [Fact]

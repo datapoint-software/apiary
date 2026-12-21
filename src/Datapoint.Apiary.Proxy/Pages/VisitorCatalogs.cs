@@ -60,5 +60,21 @@ public static class VisitorCatalogs
         ["You stay signed in on this browser for 1 day."] = "Mantém a sessão neste navegador durante 1 dia.",
         ["You stay signed in on this browser for {0} days."] = "Mantém a sessão neste navegador durante {0} dias.",
         ["Powered by Apiary"] = "Com tecnologia Apiary",
+        ["Sign in"] = "Iniciar sessão",
+        ["Sign in to continue"] = "Inicie sessão para continuar",
+        ["This site is only for people who sign in. Open it in a browser to sign in."] =
+            "Este site é só para quem inicia sessão. Abra-o num navegador para iniciar sessão.",
+        ["Signing in isn't available"] = "Não é possível iniciar sessão",
+        ["This site asks visitors to sign in, and signing in isn't ready yet. Try again later, or contact whoever runs it."] =
+            "Este site pede aos visitantes que iniciem sessão, e o início de sessão ainda não está pronto. Tente novamente mais tarde, ou contacte quem o gere.",
+        ["Signing in didn't work"] = "Não foi possível iniciar sessão",
+        ["Open the site again to sign in. If it keeps happening, contact whoever runs it."] =
+            "Abra o site novamente para iniciar sessão. Se continuar a acontecer, contacte quem o gere.",
+        ["Your account can't open this site"] = "A sua conta não pode abrir este site",
+        ["You signed in as {0}, which isn't allowed here. If you need it, contact whoever runs it."] =
+            "Iniciou sessão como {0}, que não é permitido aqui. Se precisar dele, contacte quem o gere.",
+        ["This site needs a certificate"] = "Este site precisa de um certificado",
+        ["It only accepts devices with a certificate from whoever runs it. If you need it, contact them."] =
+            "Só aceita dispositivos com um certificado de quem o gere. Se precisar dele, contacte-os.",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 }

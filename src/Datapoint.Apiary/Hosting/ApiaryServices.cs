@@ -42,6 +42,8 @@ public static class ApiaryServices
         services.AddSingleton<AdminCertificates>();
         services.AddHostedService<AdminCertificateKeeper>();
         services.AddHostedService<Protection.KestrelLimits>();
+        services.AddSingleton<Protection.UnknownHostCertificate>();
+        services.AddScoped<Protection.RouteSignIn>();
         services.AddSingleton<IRouteTelemetry, ClusterRouteTelemetry>();
         services.AddSingleton<Management.Protection.IProtectionEnvironment, Protection.ClusterProtectionEnvironment>();
         services.AddSingleton<IActivityTelemetry, ClusterActivityTelemetry>();

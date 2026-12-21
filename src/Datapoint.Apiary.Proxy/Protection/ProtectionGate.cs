@@ -3,6 +3,7 @@ using System.Net;
 using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Routes;
 using Datapoint.Apiary.Proxy.Pages;
+using Datapoint.Apiary.Proxy.Protection.Countries;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
@@ -20,6 +21,7 @@ public sealed partial class ProtectionGate(
     ProtectionPages pages,
     PublicPages publicPages,
     RouteExtrasGate extras,
+    CountryDatabase countries,
     ILogger<ProtectionGate> logger)
 {
     private const int ScannerLimit = 30;
@@ -45,6 +47,12 @@ public sealed partial class ProtectionGate(
     {
         try
         {
+            if (verdict.Plan?.Extras.Json is { } json && await JsonRefusalAsync(context, route, json) is { } status)
+            {
+                context.Response.StatusCode = status;
+                return;
+            }
+
             await rest(context, route);
         }
         finally
@@ -59,6 +67,18 @@ public sealed partial class ProtectionGate(
                 Watch(context, route, plan);
             }
         }
+    }
+
+    private async Task<int?> JsonRefusalAsync(HttpContext context, Route route, JsonLimits limits)
+    {
+        var status = await JsonBodies.CheckAsync(context.Request, limits, context.RequestAborted);
+        if (status == StatusCodes.Status200OK)
+        {
+            return null;
+        }
+
+        Record(context, route, ProtectionOutcome.Blocked, RouteExtrasGate.JsonReason);
+        return status;
     }
 
     private ProtectionVerdict InspectCore(HttpContext context, Route route)
@@ -78,14 +98,19 @@ public sealed partial class ProtectionGate(
         context.Features.Set(plan);
         var path = context.Request.Path.Value ?? "/";
         var skips = Skips(plan, path, address, out var skippedRules);
-        if (extras.Check(context, route, plan, snapshot, address) is { } refused)
+        if (extras.Check(context, route, plan, snapshot, address, out var reason) is { } refused)
         {
+            if (reason is not null)
+            {
+                Record(context, route, ProtectionOutcome.Blocked, reason);
+            }
+
             return Stop(refused);
         }
 
         if (plan.Level is AppliedLevel.Off)
         {
-            return ProtectionVerdict.Pass;
+            return plan.Extras.Json is null ? ProtectionVerdict.Pass : new ProtectionVerdict(null, plan, -1);
         }
 
         if (Checked(context, route, plan, snapshot, path, address, skips, skippedRules) is { } blocked)
@@ -452,7 +477,8 @@ public sealed partial class ProtectionGate(
     {
         metrics.Request(outcome, reason, route.Id);
         var request = context.Request;
-        return events.Record(outcome, reason, route.Id, context.Connection.RemoteIpAddress, request.Method, $"{request.Path}{request.QueryString}", request.Headers.UserAgent.ToString());
+        var address = context.Connection.RemoteIpAddress;
+        return events.Record(outcome, reason, route.Id, address, request.Method, $"{request.Path}{request.QueryString}", request.Headers.UserAgent.ToString(), countries.CountryOf(address));
     }
 
     private static ProtectionVerdict Stop(IResult result) => new(result, null, -1);

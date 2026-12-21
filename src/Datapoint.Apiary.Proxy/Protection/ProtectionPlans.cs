@@ -142,6 +142,7 @@ public sealed class ProtectionPlans(IClusterState cluster, TimeProvider time, Lo
             Rules = rules,
             Extras = effective.Route.Extras,
             Scope = $"protection:{route.Id:N}",
+            Authority = effective.Route.Extras.ClientCertificates is { } certificates ? ClientCertificateCheck.Authority(certificates.AuthorityPem) : null,
         };
     }
 

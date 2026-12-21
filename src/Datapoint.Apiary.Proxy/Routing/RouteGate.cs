@@ -4,6 +4,7 @@ using Datapoint.Apiary.Cluster.State;
 using Datapoint.Apiary.Proxy.Pages;
 using Datapoint.Apiary.Proxy.Passwords;
 using Datapoint.Apiary.Proxy.Protection;
+using Datapoint.Apiary.Proxy.Protection.SignIn;
 using Datapoint.Apiary.Proxy.RateLimits;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -22,6 +23,7 @@ public sealed class RouteGate(RequestDelegate next, IClusterState cluster, Addre
         }
 
         LimitRequestBody(context, route);
+        IdentityHeaders.Strip(context.Request.Headers);
         var verdict = protection.Inspect(context, route);
         if (verdict.Block is { } blocked)
         {

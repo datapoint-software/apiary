@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Datapoint.Apiary.Api;
 using Datapoint.Apiary.Cluster.Join;
 using Datapoint.Apiary.Cluster.Protection;
@@ -6,6 +7,7 @@ using Datapoint.Apiary.Cluster.Raft;
 using Datapoint.Apiary.Cluster.State;
 using Datapoint.Apiary.Management.Protection;
 using Datapoint.Apiary.Proxy.Protection;
+using Datapoint.Apiary.Proxy.Protection.Countries;
 using Datapoint.Apiary.Telemetry;
 
 namespace Datapoint.Apiary.Protection;
@@ -16,17 +18,17 @@ public sealed partial class ClusterProtectionEnvironment(
     ProtectionEvents events,
     AddressListCache lists,
     LocalUnderAttack attack,
-    IConfiguration configuration,
+    CountryDatabase countries,
     TimeProvider time,
     ILogger<ClusterProtectionEnvironment> logger)
     : IProtectionEnvironment
 {
     public const string Path = "protection-events";
-    public const string CountryFileKey = "Apiary:Protection:CountryFile";
+    public const string CountryFileKey = CountryDatabase.FileKey;
     private static readonly TimeSpan s_reuseFor = TimeSpan.FromSeconds(5);
     private Reading? _reading;
 
-    public bool HasCountryFile => configuration[CountryFileKey] is { Length: > 0 } path && File.Exists(path);
+    public bool HasCountryFile => countries.IsAvailable;
 
     public UnderAttack? ReplicaAttack => attack.Current;
 
@@ -47,7 +49,7 @@ public sealed partial class ClusterProtectionEnvironment(
     }
 
     public static SecurityEventView View(SecurityEvent e) =>
-        new(e.Reference, e.Minute, e.LastAt, e.Outcome.ToString(), e.Reason, e.RouteId, e.Address, e.Country, e.Count, new VisitorSupplied(e.Method, e.Path, e.UserAgent));
+        new(e.Reference, e.Minute, e.LastAt, JsonNamingPolicy.CamelCase.ConvertName(e.Outcome.ToString()), e.Reason, e.RouteId, e.Address, e.Country, e.Count, new VisitorSupplied(e.Method, e.Path, e.UserAgent));
 
     private async Task<IReadOnlyList<SecurityEventView>> GatherAsync()
     {

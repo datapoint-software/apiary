@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using Datapoint.Apiary.Cluster.Protection;
 
 namespace Datapoint.Apiary.Proxy.Protection;
@@ -19,6 +20,8 @@ public sealed class RoutePlan
     public required RouteExtras Extras { get; init; }
 
     public required string Scope { get; init; }
+
+    public X509Certificate2? Authority { get; init; }
 
     public int RequestsPerMinute => ProtectionCatalog.RequestsPerMinute(Level);
 

@@ -1,4 +1,6 @@
 using Datapoint.Apiary.Proxy.Passwords;
+using Datapoint.Apiary.Proxy.Protection;
+using Datapoint.Apiary.Proxy.Protection.SignIn;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using Yarp.ReverseProxy.Transforms;
@@ -43,5 +45,6 @@ public sealed class ApiaryCookieFilter(IReadOnlySet<string> adminNames)
         setCookie is not null && SetCookieHeaderValue.TryParse(setCookie, out var cookie) && IsApiaryCookie(cookie.Name.Value);
 
     private bool IsApiaryCookie(string? name) =>
-        name is not null && (adminNames.Contains(name) || name.StartsWith(PasswordCookie.Prefix, StringComparison.Ordinal));
+        name is not null && (adminNames.Contains(name) || name.StartsWith(PasswordCookie.Prefix, StringComparison.Ordinal) || name.StartsWith(RouteSignInCookie.Prefix, StringComparison.Ordinal)
+            || name == ChallengeTokens.CookieName(https: true) || name == ChallengeTokens.CookieName(https: false));
 }

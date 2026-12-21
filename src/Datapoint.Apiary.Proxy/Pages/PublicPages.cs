@@ -100,6 +100,42 @@ public sealed class PublicPages(IClusterState cluster, IOptions<VisitorPageOptio
             PageLayout.SignInPolicy);
     });
 
+    public IResult SignInRequired(Route route) => Page(
+        StatusCodes.Status401Unauthorized,
+        "Sign in",
+        "Sign in to continue",
+        "This site is only for people who sign in. Open it in a browser to sign in.",
+        BrandOf(route));
+
+    public IResult SignInUnavailable(Route route) => Page(
+        StatusCodes.Status503ServiceUnavailable,
+        "Unavailable",
+        "Signing in isn't available",
+        "This site asks visitors to sign in, and signing in isn't ready yet. Try again later, or contact whoever runs it.",
+        BrandOf(route));
+
+    public IResult SignInFailed(Route route) => Page(
+        StatusCodes.Status400BadRequest,
+        "Sign in",
+        "Signing in didn't work",
+        "Open the site again to sign in. If it keeps happening, contact whoever runs it.",
+        BrandOf(route));
+
+    public IResult SignInRefused(Route route, string email) => new VisitorPage(language =>
+        Render(
+            StatusCodes.Status403Forbidden,
+            language,
+            "Not allowed",
+            $"<h1>{language.T("Your account can't open this site")}</h1><p>{language.T("You signed in as {0}, which isn't allowed here. If you need it, contact whoever runs it.", WebUtility.HtmlEncode(email))}</p>",
+            BrandOf(route)));
+
+    public IResult CertificateRequired(Route route) => Page(
+        StatusCodes.Status403Forbidden,
+        "Not allowed",
+        "This site needs a certificate",
+        "It only accepts devices with a certificate from whoever runs it. If you need it, contact them.",
+        BrandOf(route));
+
     private static string? PasswordError(PasswordProblem problem) => problem switch
     {
         PasswordProblem.Empty => "Enter the password.",
