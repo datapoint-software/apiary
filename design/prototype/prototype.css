@@ -20,3 +20,4 @@
 
 /* Idea being tried: the brand dialog has the form and a live preview side by side. */
 .ap-dialog-xl { width: min(760px, 100%); }
+#visitor-data { scroll-margin-top: 72px; }

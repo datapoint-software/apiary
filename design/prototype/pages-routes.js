@@ -408,6 +408,7 @@ ${r ? pathRedirectsPanel(r) : ''}
 <div data-upl>${field({ name: 'certId', label: 'Certificate', control: select('certId', [['', 'Choose a certificate'], ...named.map(c => [c.host, c.source === 'auto' ? `${certHosts(c).join(', ')} (renewed automatically)` : `${c.host} (expires ${fmtDate(c.expires, false)})`])], certId), help: 'Upload a certificate, or request a wildcard, on the Certificates page if yours isn’t listed.' })}</div>
 </div></section>
 
+${routeProtection(r, projectId)}
 <section class="ap-panel" aria-labelledby="s4"><div class="ap-panel-head"><div><h2 class="ap-h ap-h-3" id="s4">Traffic rules</h2></div></div><div class="ap-panel-body ap-stack">
 <div style="max-width:220px">${field({ name: 'timeout', label: 'Timeout', type: 'number', value: src.timeout, data: true, after: 'seconds', attrs: 'inputmode="numeric"', help: 'From 1 to 3600. Counts only time without any data moving, so a long upload that keeps sending isn’t cut off.' })}</div>
 ${sizeChoices(src.size)}
@@ -657,6 +658,7 @@ ${many() ? `<div style="flex:1 1 100px">${withLabel(field({ name: 't-weight-' + 
     });
 
     if (r) mountPathRedirects(el, r);
+    if (r) mountRouteProtection(el, r);
     if (r && r.stack) {
       lockFields(f, r.stack.fields.flatMap(k => ROUTE_FIELDS[k] || []), r.stack.name, rowsEl);
       if (r.stack.fields.includes('targets')) { $('[data-add-target]', el).remove(); $$('[data-remove]', rowsEl).forEach(b => b.remove()); }

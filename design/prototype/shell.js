@@ -4,7 +4,7 @@ const Proto = {
   state: Object.assign({ cluster: 'healthy', data: 'sample', network: 'fast' }, store.get('proto') || {}),
   set(k, v) { this.state[k] = v; store.set('proto', this.state); },
 };
-if (Proto.state.data === 'empty') D = emptyData();
+if (Proto.state.data === 'empty' || Proto.state.protection === 'upgraded') D = Proto.state.data === 'empty' ? emptyData() : seedData();
 
 const shell = $('#app-shell'), side = $('#side'), main = $('#main');
 const projectOf = id => D.projects.find(p => p.id === id);
@@ -110,6 +110,7 @@ function navGroups(voters) {
     ['', [['layout-dashboard', 'Overview', '#/']]],
     ['Projects', [...D.projects.map(pr => [pr.icon, pr.name, '#/projects/' + pr.id, routesOf(pr.id).length || null, !['ok', 'off'].includes(projectHealth(pr.id)[0])]), ['folder-open', 'All projects', '#/projects']]],
     ['Traffic', [['route', 'All routes', '#/routes', D.routes.length || null], ['layers', 'Stacks', '#/stacks', D.stacks.length || null, D.stacks.some(s => s.failed)], ['cable', 'Stream routes', '#/streams'], ['shield-check', 'Certificates', '#/certificates', null, D.certs.some(certNeedsAttention)], ['globe', 'DNS providers', '#/dns-providers', D.dnsProviders.length || null, D.dnsProviders.some(p => p.test && !p.test.ok)], ['corner-up-right', 'Redirects', '#/redirects'], ['panels-top-left', 'Visitor pages', '#/visitor-pages']]],
+    ['Protection', protectionNav()],
     ['Access', [...(isAdmin() ? [['users', 'Users', '#/users'], ['door-open', 'Single sign-on', '#/single-sign-on'], ['key-round', 'Pipeline tokens', '#/pipeline-tokens', D.pipelineTokens.length || null]] : []), ['bot', 'Connected agents', '#/agents'], ['scroll-text', 'Audit log', '#/audit']]],
     ['Cluster', [['hexagon', 'Replicas', '#/replicas', null, voters.some(v => !v.reachable)], ['shield-half', 'Trusted proxies', '#/trusted-proxies', D.trustedProxies.length || null, D.trustedProxies.some(proxyIsQuiet)], ...(isAdmin() ? [['archive', 'Backups', '#/backups'], ['key-round', 'Root key', '#/root-key']] : [])]],
   ];
@@ -307,6 +308,7 @@ ${IDEA && IDEA.variants.length > 1 ? seg('variant', esc(IDEA.title), IDEA.varian
 ${seg('cluster', 'Cluster', [['healthy', 'Healthy'], ['degraded', '1 replica down'], ['quorum', 'No quorum']])}
 ${seg('network', 'Server', [['fast', 'Fast'], ['slow', 'Slow'], ['failing', 'Failing']])}
 ${seg('data', 'Data', [['sample', 'Sample'], ['empty', 'New install']])}
+${seg('protection', 'Protection', [['enforcing', 'Enforcing'], ['upgraded', 'Just upgraded']], Proto.state.protection || 'enforcing')}
 <div class="ap-setting"><span class="ap-label">Screens</span><div class="ap-row" style="flex-wrap:wrap"><a class="ap-btn ap-btn-sm" href="#/sign-in">Sign in</a><a class="ap-btn ap-btn-sm" href="#/setup">First run</a><a class="ap-btn ap-btn-sm" href="#/invite/sample">Accept invite</a><a class="ap-btn ap-btn-sm" href="#/connect">Connect an agent</a><a class="ap-btn ap-btn-sm" href="#/nowhere">Not found</a></div></div>
 <div class="ap-setting"><span class="ap-label">What visitors see</span><div class="ap-row" style="flex-wrap:wrap">${PUBLIC_PAGES.map(([k, , t]) => `<a class="ap-btn ap-btn-sm" href="#/public/${k}">${t}</a>`).join('')}</div></div>
 <button class="ap-btn ap-btn-sm ap-btn-ghost" type="button" data-pt-reset style="align-self:flex-start">Reset the sample data</button>`;
@@ -324,7 +326,7 @@ protoPanel.addEventListener('click', e => {
   if (b) {
     const k = b.parentElement.dataset.pt;
     Proto.set(k, b.dataset.v);
-    if (k === 'data') D = b.dataset.v === 'empty' ? emptyData() : seedData();
+    if (k === 'data' || k === 'protection') D = Proto.state.data === 'empty' ? emptyData() : seedData();
     drawProto();
     $(`[data-pt="${k}"] [aria-pressed="true"]`, protoPanel).focus();
     refresh();

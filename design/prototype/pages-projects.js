@@ -97,7 +97,7 @@ route('/', () => {
   return {
     title: 'Overview',
     html: `${pageHead({ title: first ? `${hello}, ${first}` : hello, actions: `<div class="ap-seg" role="group" aria-label="Time range" data-seg>${ranges.map(([v, t]) => `<button type="button" aria-pressed="${overviewRange === v}" data-v="${v}">${t}</button>`).join('')}</div>${canOperate() ? `<a class="ap-btn ap-btn-primary" href="#/routes/new" data-write>${icon('plus')}Add route</a>` : ''}` })}
-${alerts}
+${alerts}${attackBanner()}${upgradeBanner()}
 ${isAdmin() && !D.routes.length ? getStarted() : statCards()}
 <section class="ap-section" aria-labelledby="pj-t"><div class="ap-section-head"><h2 class="ap-h ap-h-2" id="pj-t">Projects</h2><a href="#/projects" style="font-size:14px">See all ${D.projects.length}</a></div>${projectCards(D.projects.slice(0, 3))}</section>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start">
@@ -108,6 +108,8 @@ ${replicaPanel()}
 <div class="ap-panel-body" style="padding-block:4px">${auditList(D.audit.filter(e => NOW - e.at <= 7 * DAY).slice(0, 4))}</div></section>`,
     mount(el) {
       segs(el);
+      bindAttackBanner(el);
+      bindUpgrade(el);
       const seg = $('[data-seg]', el);
       seg.addEventListener('seg', e => {
         overviewRange = e.detail;
@@ -150,6 +152,7 @@ route('/projects/:id', id => {
 <div class="ap-panel ap-stat"><span class="ap-overline">Requests</span><span class="ap-stat-value">${num(rpmOf(id))}<span class="ap-stat-unit">/min</span></span></div>
 <div class="ap-panel ap-stat"><span class="ap-overline">Redirects</span><span class="ap-stat-value">${redirectsOf(id).length}</span></div>
 <div class="ap-panel ap-stat"><span class="ap-overline">Certificates</span><span class="ap-stat-value">${certs.length}</span></div></div>
+${projectProtection(p)}
 <section class="ap-panel" aria-labelledby="pr-t"><div class="ap-panel-head"><h2 class="ap-h ap-h-2" id="pr-t">Routes</h2></div>
 ${rs.length ? routesTable(rs, { grouped: false }) : emptyState('No routes in this project', `Add a route to send a hostname to a service. It appears in ${esc(p.name)} and in All routes.`, canOperate() ? add : '')}</section>`,
     mount(el) {
@@ -157,6 +160,7 @@ ${rs.length ? routesTable(rs, { grouped: false }) : emptyState('No routes in thi
       const edit = $('[data-pedit]', el), del = $('[data-pdel]', el);
       edit && edit.addEventListener('click', () => newProject(p));
       del && del.addEventListener('click', () => deleteProject(p));
+      mountProjectProtection(el, p);
     },
   };
 });
@@ -252,6 +256,8 @@ const PUBLIC_PAGES = [
   ['password', 401, 'Password', 'Restricted access', null],
   ['link', 200, 'Sign-in link', null, null],
   ['link-old', 401, 'Old sign-in link', null, null],
+  ['blocked', 403, 'Blocked', null, null],
+  ['challenge', 200, 'Challenge', null, null],
 ];
 /* Idea being tried: a route can ask visitors for a password, or a sign-in link with its own key. Plain pages with
    forms that post to the same address, no scripts; the prototype checks them in place. After 5 wrong tries from an
@@ -318,6 +324,8 @@ function passwordPage(mode, target) {
 }
 function publicPage(key, target) {
   if (['password', 'link', 'link-old'].includes(key)) return passwordPage(key, target);
+  if (key === 'blocked') return blockedPage(target);
+  if (key === 'challenge') return challengePage(target);
   const page = PUBLIC_PAGES.find(x => x[0] === key);
   /* Any other address is one Apiary has no route for: the branded 404, as in the real proxy. */
   if (!page) return publicPage('not-found', target);
