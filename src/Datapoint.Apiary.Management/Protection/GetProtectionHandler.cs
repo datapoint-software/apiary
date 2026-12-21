@@ -6,8 +6,9 @@ namespace Datapoint.Apiary.Management.Protection;
 
 public sealed class GetProtectionHandler(IClusterState cluster, IProtectionEnvironment environment, TimeProvider time) : IQueryHandler<GetProtection, ProtectionView>
 {
-    public ValueTask<ProtectionView> HandleAsync(GetProtection query, CancellationToken cancellationToken = default)
+    public async ValueTask<ProtectionView> HandleAsync(GetProtection query, CancellationToken cancellationToken = default)
     {
+        var events = await environment.EventsAsync(cancellationToken);
         var state = cluster.Current;
         var now = time.GetUtcNow();
         var protection = ProtectionResolver.ClusterOf(state);
@@ -17,7 +18,7 @@ public sealed class GetProtectionHandler(IClusterState cluster, IProtectionEnvir
         var routes = state.Routes.Values.OrderBy(r => r.Host, StringComparer.Ordinal).ThenBy(r => r.Path, StringComparer.Ordinal)
             .Select(r => Summary(state, r, now, environment.ReplicaAttack))
             .ToList();
-        return new(new ProtectionView(
+        return new ProtectionView(
             protection.Level,
             protection.Mode,
             Active(protection.Attack, now),
@@ -27,8 +28,9 @@ public sealed class GetProtectionHandler(IClusterState cluster, IProtectionEnvir
             protection.UnknownHosts,
             protection.Upgrade,
             environment.HasCountryFile,
+            ProtectionStats.Of(events, state.Bans.Values.Count(b => b.IsActive(now))),
             projects,
-            routes));
+            routes);
     }
 
     public static UnderAttack? Active(UnderAttack? attack, DateTimeOffset now) => attack is { } value && value.IsActive(now) ? value : null;
@@ -37,7 +39,7 @@ public sealed class GetProtectionHandler(IClusterState cluster, IProtectionEnvir
     {
         var effective = ProtectionResolver.For(state, route, now, replica);
         return new RouteProtectionSummary(
-            route.Id, route.ProjectId, route.Host, route.Path, effective.Level, effective.LevelSource, effective.Mode, effective.ModeSource,
+            route.Id, route.ProjectId, route.Host, route.Path, effective.Level, effective.LevelSource, effective.Mode, effective.ModeSource, Active(route.Protection?.Attack, now),
             effective.Route.Overrides.Count, effective.Route.Exceptions.Count, ExtraNames(effective.Route.Extras));
     }
 

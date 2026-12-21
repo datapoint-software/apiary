@@ -11,6 +11,7 @@ public sealed record RouteProtectionSummary(
     ProtectionSource LevelSource,
     ProtectionMode Mode,
     ProtectionSource ModeSource,
+    UnderAttack? Attack,
     int Overrides,
     int Exceptions,
     IReadOnlyList<string> Extras);

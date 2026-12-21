@@ -184,7 +184,7 @@ public sealed class ProtectionActionsTests : IDisposable
     {
         _host.SignedIn(Role.Operator);
 
-        await _host.SendAsync(new AddBan("203.0.113.7", "Brute force", 24));
+        await _host.SendAsync(new AddBan("203.0.113.7", 24, "Brute force"));
         var ban = Assert.Single(await _host.QueryAsync(new ListBans()));
         Assert.Equal(Ban.Manual, ban.Reason);
 
@@ -201,7 +201,7 @@ public sealed class ProtectionActionsTests : IDisposable
     {
         _host.SignedIn();
 
-        Assert.Contains($"Network: {ErrorCodes.ProtectionBanNetwork}", await _host.ErrorsAsync(new AddBan(network, "Test", 1)));
+        Assert.Contains($"Network: {ErrorCodes.ProtectionBanNetwork}", await _host.ErrorsAsync(new AddBan(network, 1)));
     }
 
     [Fact]
@@ -307,5 +307,31 @@ public sealed class ProtectionActionsTests : IDisposable
         Assert.Equal(ProtectionLevel.Standard, view.Level);
         var summary = Assert.Single(view.Routes);
         Assert.Equal((route.Id, AppliedLevel.Standard, ProtectionSource.Cluster), (summary.RouteId, summary.Level, summary.LevelSource));
+    }
+
+    [Fact]
+    public void Stats_count_what_was_blocked_and_what_only_would_have_been()
+    {
+        var routeId = Guid.NewGuid();
+        var now = DateTimeOffset.UnixEpoch;
+        SecurityEventView Event(string outcome, string address, long count) =>
+            new("ap-1", now, now, outcome, "files", routeId, address, null, count, new VisitorSupplied("GET", "/.env", null));
+
+        var stats = ProtectionStats.Of([Event("blocked", "203.0.113.1", 3), Event("wouldBlock", "203.0.113.2", 5), Event("allowed", "203.0.113.3", 7)], bans: 2);
+
+        Assert.Equal((3, 5, 2, 2), (stats.Blocked, stats.WouldBlock, stats.Addresses, stats.Bans));
+        Assert.Equal(5, stats.WouldBlockByRoute[routeId]);
+        Assert.Equal(15, stats.MatchesByReason["files"]);
+    }
+
+    [Fact]
+    public async Task A_route_s_view_says_which_extras_need_setting_up_first()
+    {
+        var route = ARouteIn();
+        _host.SignedIn(Role.Viewer);
+
+        var view = await _host.QueryAsync(new GetRouteProtection(route.Id));
+
+        Assert.Equal((false, false, false), (view.HasCountryFile, view.HasSingleSignOn, view.HasDatacenterList));
     }
 }

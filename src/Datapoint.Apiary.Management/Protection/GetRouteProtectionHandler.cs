@@ -21,6 +21,7 @@ public sealed class GetRouteProtectionHandler(IClusterState cluster, IProtection
             .ToList();
         return new(new RouteProtectionView(
             route.Id, effective.Level, effective.LevelSource, effective.Mode, effective.ModeSource,
-            effective.Route.Level, effective.Route.Mode, effective.Attack, protections, effective.Route.Exceptions, RouteExtrasView.Of(effective.Route.Extras)));
+            effective.Route.Level, effective.Route.Mode, effective.Attack, protections, effective.Route.Exceptions, RouteExtrasView.Of(effective.Route.Extras),
+            environment.HasCountryFile, state.SingleSignOn is not null, state.AddressLists.Values.Any(l => l.Purpose is AddressListPurpose.Datacenter)));
     }
 }

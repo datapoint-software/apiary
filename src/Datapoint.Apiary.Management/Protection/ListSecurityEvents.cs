@@ -10,7 +10,7 @@ namespace Datapoint.Apiary.Management.Protection;
 [ModelContextProtocol]
 [RequiresRole(Role.Viewer)]
 public sealed record ListSecurityEvents(
-    [property: Description("Only this result: Blocked, WouldBlock, Allowed, Challenged or Banned.")] string? Outcome = null,
+    [property: Description("Only this result: blocked, wouldBlock, allowed, challenged or banned.")] string? Outcome = null,
     [property: Description("Only this reason, such as tools, files, scanners, logins, deny or a rule as rule:<id>.")] string? Reason = null,
     [property: Description("Only events on this route.")] Guid? RouteId = null,
     [property: Description("Only events from this address.")] string? Address = null,

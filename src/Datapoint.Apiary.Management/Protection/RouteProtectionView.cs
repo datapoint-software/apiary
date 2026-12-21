@@ -13,4 +13,7 @@ public sealed record RouteProtectionView(
     UnderAttack? Attack,
     IReadOnlyList<ProtectionStateView> Protections,
     IReadOnlyList<ProtectionExemption> Exceptions,
-    RouteExtrasView Extras);
+    RouteExtrasView Extras,
+    bool HasCountryFile,
+    bool HasSingleSignOn,
+    bool HasDatacenterList);

@@ -15,7 +15,7 @@ public sealed record RouteExtrasView(
         extras.Countries,
         extras.Datacenter,
         extras.SignIn is { } signIn ? new SignInSettings(signIn.Groups, signIn.SendIdentity) : null,
-        extras.ClientCertificates is { } certificates ? new ClientCertificatesView(certificates.Subject, certificates.Expires, certificates.Header) : null,
+        extras.ClientCertificates is { } certificates ? new ClientCertificatesView(certificates.Subject, certificates.Expires, certificates.Header, certificates.AuthorityPem) : null,
         extras.Paths,
         extras.ContentSecurityPolicy,
         extras.Json);

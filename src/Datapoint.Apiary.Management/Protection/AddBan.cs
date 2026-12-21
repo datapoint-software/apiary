@@ -11,6 +11,6 @@ namespace Datapoint.Apiary.Management.Protection;
 [RequiresRole(Role.Operator)]
 public sealed record AddBan(
     [property: Description("An IPv4 address, an IPv4 /24 such as 203.0.113.0/24, or an IPv6 /64 such as 2001:db8::/64.")] string Network,
-    [property: Description("Why. Required, at most 200 characters.")] string Note,
-    [property: Description("How long, in hours, 1 to 720.")] int Hours)
+    [property: Description("How long, in hours, 1 to 720.")] int Hours,
+    [property: Description("Why, at most 200 characters.")] string? Note = null)
     : ICommand;

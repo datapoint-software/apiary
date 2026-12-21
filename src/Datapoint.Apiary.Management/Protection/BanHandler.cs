@@ -12,7 +12,7 @@ public sealed class BanHandler(StateTransaction transaction, TimeProvider time, 
     {
         var now = time.GetUtcNow();
         var network = command.Network.Trim();
-        transaction.Record(new BansAdded([new Ban(network, Ban.Manual, null, 1, now, now.AddHours(command.Hours), principals.Principal?.Identity?.Name, command.Note.Trim())]));
+        transaction.Record(new BansAdded([new Ban(network, Ban.Manual, null, 1, now, now.AddHours(command.Hours), principals.Principal?.Identity?.Name, ProtectionLimits.Note(command.Note))]));
         transaction.AffectsName(network);
         return ValueTask.CompletedTask;
     }
