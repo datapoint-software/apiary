@@ -24,6 +24,19 @@ public static class VisitorCatalogs
         ["Too many requests"] = "Demasiados pedidos",
         ["This site got too many requests from your network. Wait a moment, then try again."] =
             "Este site recebeu demasiados pedidos da sua rede. Aguarde um momento e tente novamente.",
+        ["Blocked"] = "Bloqueado",
+        ["This request was blocked"] = "Este pedido foi bloqueado",
+        ["It looked like an attack on this site. If you think it shouldn't have been blocked, contact whoever runs it and quote this reference:"] =
+            "Parecia um ataque a este site. Se acha que não devia ter sido bloqueado, contacte quem o gere e indique esta referência:",
+        ["Your network is blocked for a while"] = "A sua rede está bloqueada durante algum tempo",
+        ["Too many suspicious requests came from it. Try again later. If you think this is a mistake, contact whoever runs this site."] =
+            "Chegaram dela demasiados pedidos suspeitos. Tente novamente mais tarde. Se acha que é um engano, contacte quem gere este site.",
+        ["Checking your browser"] = "A verificar o seu navegador",
+        ["This site is getting a lot of automated traffic, so your browser shows it isn't a bot first. It takes a few seconds and happens once a day."] =
+            "Este site está a receber muito tráfego automático, por isso o seu navegador mostra primeiro que não é um robô. Demora alguns segundos e acontece uma vez por dia.",
+        ["Wait a few seconds, then continue."] = "Aguarde alguns segundos e continue.",
+        ["Something went wrong"] = "Algo correu mal",
+        ["This site couldn't answer the request. Try again in a moment."] = "Este site não conseguiu responder ao pedido. Tente novamente daqui a pouco.",
         ["Maintenance"] = "Manutenção",
         ["Down for maintenance"] = "Em manutenção",
         ["This site is being worked on. Try again after {0} UTC."] = "Este site está em manutenção. Tente novamente depois de {0} UTC.",

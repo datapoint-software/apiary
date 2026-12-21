@@ -40,12 +40,18 @@ public sealed class ClientRateLimiter
     public bool TryAcquire(string scope, IPAddress? client, int limit, TimeSpan period, out TimeSpan retryAfter)
     {
         retryAfter = TimeSpan.Zero;
-        if (client is null || limit <= 0)
-        {
-            return true;
-        }
+        return client is null || limit <= 0 || TryAcquire(KeyOf(scope, client, limit, period), limit, period, out retryAfter);
+    }
 
-        var key = KeyOf(scope, client, limit, period);
+    public bool TryAcquireKey(string scope, string? client, int limit, TimeSpan period, out TimeSpan retryAfter)
+    {
+        retryAfter = TimeSpan.Zero;
+        return string.IsNullOrEmpty(client) || limit <= 0 || TryAcquire(KeyOf(scope, client, limit, period), limit, period, out retryAfter);
+    }
+
+    private bool TryAcquire(ulong key, int limit, TimeSpan period, out TimeSpan retryAfter)
+    {
+        retryAfter = TimeSpan.Zero;
         var set = (int)((key >> 32) % (ulong)_sets);
         var now = _time.GetTimestamp();
         var window = (long)(period.TotalSeconds * _time.TimestampFrequency);
@@ -104,6 +110,13 @@ public sealed class ClientRateLimiter
         low.Add(limit);
         low.Add(period);
         return ((ulong)(uint)high.ToHashCode() << 32) | (uint)low.ToHashCode() | 1;
+    }
+
+    private static ulong KeyOf(string scope, string client, int limit, TimeSpan period)
+    {
+        var high = HashCode.Combine(2, string.GetHashCode(scope, StringComparison.Ordinal), string.GetHashCode(client, StringComparison.Ordinal), limit, period);
+        var low = HashCode.Combine(3, string.GetHashCode(scope, StringComparison.Ordinal), string.GetHashCode(client, StringComparison.Ordinal), limit, period);
+        return ((ulong)(uint)high << 32) | (uint)low | 1;
     }
 
     private static ReadOnlySpan<byte> NetworkOf(IPAddress client, Span<byte> buffer)

@@ -18,6 +18,7 @@ public sealed partial class UdpStreamListener : IStreamListener
     private readonly Socket _socket;
     private readonly TargetConnector _connector;
     private readonly AddressAllowlists _allowlists;
+    private readonly Func<IPAddress, bool>? _refused;
     private readonly StreamConnections _connections;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
@@ -28,8 +29,9 @@ public sealed partial class UdpStreamListener : IStreamListener
     private readonly Task _sweeping;
     private StreamRoute? _route;
 
-    public UdpStreamListener(int port, StreamRoute route, TargetConnector connector, AddressAllowlists allowlists, StreamConnections connections, TimeProvider time, ILogger logger)
+    public UdpStreamListener(int port, StreamRoute route, TargetConnector connector, AddressAllowlists allowlists, StreamConnections connections, TimeProvider time, ILogger logger, Func<IPAddress, bool>? refused = null)
     {
+        _refused = refused;
         _route = route;
         _connector = connector;
         _allowlists = allowlists;
@@ -153,7 +155,8 @@ public sealed partial class UdpStreamListener : IStreamListener
         return session;
     }
 
-    private bool Allows(StreamRoute route, EndPoint client) => _allowlists.Allows(route.AllowedAddresses, (client as IPEndPoint)?.Address);
+    private bool Allows(StreamRoute route, EndPoint client) =>
+        _allowlists.Allows(route.AllowedAddresses, (client as IPEndPoint)?.Address) && !((client as IPEndPoint)?.Address is { } address && _refused?.Invoke(address) == true);
 
     private static IPAddress? AddressOf(EndPoint client) => client is IPEndPoint { Address: var address } ? Unmapped(address) : null;
 

@@ -35,7 +35,11 @@ public sealed partial class CertificateSelector : IDisposable
             throw new AuthenticationException("No certificate for this hostname.");
         }
 
-        return new SslServerAuthenticationOptions { ServerCertificateContext = context };
+        return new SslServerAuthenticationOptions
+        {
+            ServerCertificateContext = context,
+            EnabledSslProtocols = _cluster.Current.Protection?.Tls is Cluster.Protection.TlsVersions.Tls13Only ? SslProtocols.Tls13 : SslProtocols.Tls12 | SslProtocols.Tls13,
+        };
     }
 
     public void Dispose() => _subscription.Dispose();

@@ -41,6 +41,7 @@ public static class ApiaryServices
         services.AddHostedService<StartupTasks>();
         services.AddSingleton<AdminCertificates>();
         services.AddHostedService<AdminCertificateKeeper>();
+        services.AddHostedService<Protection.KestrelLimits>();
         services.AddSingleton<IRouteTelemetry, ClusterRouteTelemetry>();
         services.AddSingleton<IActivityTelemetry, ClusterActivityTelemetry>();
         var options = section.Get<ApiaryOptions>() ?? new ApiaryOptions();

@@ -15,7 +15,8 @@ public sealed partial class StreamListeners(
     AddressAllowlists allowlists,
     StreamConnections connections,
     TimeProvider time,
-    ILogger<StreamListeners> logger) : BackgroundService
+    ILogger<StreamListeners> logger,
+    Protection.ProtectionConnections? protection = null) : BackgroundService
 {
     private static readonly TimeSpan s_retryEvery = TimeSpan.FromSeconds(30);
     private readonly Dictionary<(StreamProtocol Protocol, int Port), IStreamListener> _listeners = [];
@@ -87,8 +88,8 @@ public sealed partial class StreamListeners(
         try
         {
             _listeners[key] = key.Protocol is StreamProtocol.Tcp
-                ? new TcpStreamListener(key.Port, routes, connector, allowlists, connections, logger)
-                : new UdpStreamListener(key.Port, routes[0], connector, allowlists, connections, time, logger);
+                ? new TcpStreamListener(key.Port, routes, connector, allowlists, connections, logger, protection is null ? null : protection.IsRefused)
+                : new UdpStreamListener(key.Port, routes[0], connector, allowlists, connections, time, logger, protection is null ? null : protection.IsRefused);
             if (_failed.Remove(key))
             {
                 LogListening(logger, key.Protocol, key.Port);

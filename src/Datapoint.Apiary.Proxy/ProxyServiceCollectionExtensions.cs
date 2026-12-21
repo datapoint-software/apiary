@@ -6,6 +6,7 @@ using Datapoint.Apiary.Proxy.Health;
 using Datapoint.Apiary.Proxy.Network;
 using Datapoint.Apiary.Proxy.Pages;
 using Datapoint.Apiary.Proxy.Passwords;
+using Datapoint.Apiary.Proxy.Protection;
 using Datapoint.Apiary.Proxy.RateLimits;
 using Datapoint.Apiary.Proxy.Routing;
 using Datapoint.Apiary.Proxy.Streams;
@@ -41,6 +42,7 @@ public static class ProxyServiceCollectionExtensions
         services.AddSingleton<TrustedProxies>();
         services.AddSingleton<ClientRateLimiter>();
         services.AddSingleton<PasswordGate>();
+        services.AddApiaryProtection();
         services.AddSingleton<AccessLogWriter>();
         services.AddSingleton<ProxyMetrics>();
         services.AddSingleton<RouteTelemetrySource>();
@@ -71,7 +73,28 @@ public static class ProxyServiceCollectionExtensions
         services.AddReverseProxy()
             .AddTransforms(context => context.AddOriginalHost())
             .AddTransforms(ClientHeaders.Apply)
-            .AddTransforms(new ApiaryCookieFilter(adminCookies).Apply);
+            .AddTransforms(new ApiaryCookieFilter(adminCookies).Apply)
+            .AddTransforms(ResponseHardening.Apply);
+        return services;
+    }
+
+    private static IServiceCollection AddApiaryProtection(this IServiceCollection services)
+    {
+        services.AddSingleton<LocalUnderAttack>();
+        services.AddSingleton<AddressListCache>();
+        services.AddSingleton<ProtectionPlans>();
+        services.AddSingleton<ProtectionEvents>();
+        services.AddSingleton<ProtectionMetrics>();
+        services.AddSingleton<ProtectionCounters>();
+        services.AddSingleton<PendingBans>();
+        services.AddSingleton<Banning>();
+        services.AddSingleton(_ => new SearchBotVerifier());
+        services.AddSingleton<ChallengeTokens>();
+        services.AddSingleton<ProtectionPages>();
+        services.AddSingleton<RouteExtrasGate>();
+        services.AddSingleton<ProtectionGate>();
+        services.AddSingleton<ProtectionConnections>();
+        services.AddHostedService<ProtectionMaintenance>();
         return services;
     }
 }

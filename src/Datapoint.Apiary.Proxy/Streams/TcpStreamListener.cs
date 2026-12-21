@@ -19,6 +19,7 @@ public sealed partial class TcpStreamListener : IStreamListener
     private readonly Socket _socket;
     private readonly TargetConnector _connector;
     private readonly AddressAllowlists _allowlists;
+    private readonly Func<IPAddress, bool>? _refused;
     private readonly StreamConnections _connections;
     private readonly ILogger _logger;
     private readonly CancellationTokenSource _stopping = new();
@@ -28,8 +29,9 @@ public sealed partial class TcpStreamListener : IStreamListener
     private IReadOnlyList<StreamRoute> _routes;
     private int _active;
 
-    public TcpStreamListener(int port, IReadOnlyList<StreamRoute> routes, TargetConnector connector, AddressAllowlists allowlists, StreamConnections connections, ILogger logger)
+    public TcpStreamListener(int port, IReadOnlyList<StreamRoute> routes, TargetConnector connector, AddressAllowlists allowlists, StreamConnections connections, ILogger logger, Func<IPAddress, bool>? refused = null)
     {
+        _refused = refused;
         _routes = routes;
         _connector = connector;
         _allowlists = allowlists;
@@ -123,7 +125,7 @@ public sealed partial class TcpStreamListener : IStreamListener
         client.NoDelay = true;
         using var stream = new NetworkStream(client, ownsSocket: true);
         var (route, prefix) = await ChooseAsync(stream);
-        if (route is null || !_allowlists.Allows(route.AllowedAddresses, address))
+        if (route is null || !_allowlists.Allows(route.AllowedAddresses, address) || (address is not null && _refused?.Invoke(address) == true))
         {
             return;
         }

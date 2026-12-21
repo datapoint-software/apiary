@@ -6,6 +6,7 @@ using Datapoint.Apiary.Health;
 using Datapoint.Apiary.Proxy.AccessLogs;
 using Datapoint.Apiary.Proxy.Forwarding;
 using Datapoint.Apiary.Proxy.Pages;
+using Datapoint.Apiary.Proxy.Protection;
 using Datapoint.Apiary.Proxy.RateLimits;
 using Datapoint.Apiary.Proxy.Redirects;
 using Datapoint.Apiary.Proxy.Routing;
@@ -26,7 +27,7 @@ public static class ApiaryPipeline
         app.UseWhen(c => !Listener.IsCluster(c), serving => serving.UseReadinessGate(app.Services.GetRequiredService<RaftClusterState>()));
         app.UseWhen(Listener.IsAdmin, admin => admin.UseAdminSecurityHeaders().UseDefaultFiles().UseStaticFiles().UseFetchSiteGuard().UseAuthentication()
             .UseAnonymousRateLimit(app.Services.GetRequiredService<ClientRateLimiter>(), app.Services.ApiaryOptions()));
-        app.UseWhen(Listener.IsPublic, proxy => proxy.UseMiddleware<TrustedProxyMiddleware>().UseMiddleware<AccessLogMiddleware>().UseMiddleware<PublicHttpsMiddleware>().UseMiddleware<RedirectMiddleware>());
+        app.UseWhen(Listener.IsPublic, proxy => proxy.UseMiddleware<TrustedProxyMiddleware>().UseMiddleware<AccessLogMiddleware>().UseMiddleware<PathGuardMiddleware>().UseMiddleware<PublicHttpsMiddleware>().UseMiddleware<RedirectMiddleware>());
         app.UseRouting();
         app.UseAuthorization();
         var admin = app.MapGroup("").WithMetadata(ListenerMetadata.Admin);

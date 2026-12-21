@@ -12,12 +12,16 @@ public static class PageLayout
     private static readonly Lazy<string> s_tokens = new(() => ReadResource("tokens.css"));
     private static readonly Lazy<string> s_datapointLogo = new(() => ReadResource("datapoint-logo.svg").Replace("<svg ", "<svg style=\"width:88px;height:auto;display:block\" ", StringComparison.Ordinal));
 
-    public static IResult Render(int status, VisitorLanguage language, string title, string body, VisitorBrand? brand, bool poweredBy, string policy = Policy)
+    public static IResult Render(int status, VisitorLanguage language, string title, string body, VisitorBrand? brand, bool poweredBy, string policy = Policy) =>
+        new SecuredPage(Results.Content(Html(language, title, body, brand, poweredBy), "text/html; charset=utf-8", statusCode: status), policy);
+
+    public static IResult Secured(IResult page, string policy) => new SecuredPage(page, policy);
+
+    public static string Html(VisitorLanguage language, string title, string body, VisitorBrand? brand, bool poweredBy)
     {
         var name = brand is null ? null : WebUtility.HtmlEncode(brand.Name);
         var button = brand is null ? DefaultButton : $"background:{brand.Accent};color:{AccentColors.TextOn(brand.Accent)}";
-        return new SecuredPage(Results.Content(
-            $$$"""
+        return $$$"""
             <!doctype html>
             <html lang="{{{language.Code}}}" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
             <title>{{{(name is null ? title : $"{title} · {name}")}}}</title>
@@ -37,9 +41,7 @@ public static class PageLayout
             footer .apiary{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
             footer .mark{width:16px;height:14px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--honey)}</style></head>
             <body><div class="page"><div class="center"><main>{{{BrandRow(brand, name)}}}{{{body}}}{{{Contact(brand)}}}</main></div>{{{(poweredBy ? Footer(language) : "")}}}</div></body></html>
-            """,
-            "text/html; charset=utf-8",
-            statusCode: status), policy);
+            """;
     }
 
     private static string BrandRow(VisitorBrand? brand, string? name)
@@ -75,7 +77,7 @@ public static class PageLayout
         {
             httpContext.Response.Headers.ContentSecurityPolicy = policy;
             httpContext.Response.Headers.XContentTypeOptions = "nosniff";
-            if (policy == SignInPolicy)
+            if (!string.Equals(policy, Policy, StringComparison.Ordinal))
             {
                 httpContext.Response.Headers.CacheControl = "no-store";
                 httpContext.Response.Headers["X-Robots-Tag"] = "noindex";
