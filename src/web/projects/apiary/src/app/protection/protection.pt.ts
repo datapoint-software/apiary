@@ -1,6 +1,8 @@
 import { TextCatalog } from '@datapoint/apiary-ui';
 
 export const protectionPortuguese: TextCatalog = {
+  'Add this redirect URI at your identity provider': 'Adicione este URI de redirecionamento no seu fornecedor de identidade',
+  'Each hostname that asks visitors to sign in needs its own. Single sign-on lists them all.': 'Cada nome de anfitrião que pede aos visitantes que iniciem sessão precisa do seu. O Início de sessão único lista-os todos.',
   'Sign everyone out of {name}?': 'Terminar a sessão de todos em {name}?',
   'Everyone signed in to this route signs in again on their next page. Use it when someone shouldn’t have access any more and can’t wait an hour.': 'Todos os que têm sessão iniciada nesta rota voltam a iniciar sessão na próxima página. Use quando alguém deixou de dever ter acesso e não pode esperar uma hora.',
   'Sign everyone out': 'Terminar a sessão de todos',

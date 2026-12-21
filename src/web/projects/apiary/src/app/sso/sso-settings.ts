@@ -3,9 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { FormField, form, required } from '@angular/forms/signals';
 import { ApiProblem, Banner, Button, ErrorSummary, Field, Form, I18n, PageHead, Toaster, TranslatePipe, problemErrors } from '@datapoint/apiary-ui';
 import { Api } from '../api/api';
-import { SsoSettingsView } from '../api/models';
+import { ProtectionView, SsoSettingsView } from '../api/models';
 import { timeAgo } from '../api/time-ago';
 import { CopyText } from '../auth/copy-text';
+import { signInCallbacks } from '../protection/sign-in-callbacks';
 import { WriteLock } from '../cluster/write-lock';
 
 interface SsoModel {
@@ -48,6 +49,8 @@ export class SsoSettings {
   private readonly toaster = inject(Toaster);
   private readonly i18n = inject(I18n);
   protected readonly current = httpResource<SsoSettingsView>(() => this.api.query('sso.get'));
+  private readonly protection = httpResource<ProtectionView>(() => this.api.query('protection.get'));
+  protected readonly routeCallbacks = computed(() => signInCallbacks(this.protection.value()));
   protected readonly redirectUri = `${location.origin}/auth/sso/callback`;
   protected readonly model = signal<SsoModel>({
     enabled: false,

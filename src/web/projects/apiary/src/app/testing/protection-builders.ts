@@ -58,6 +58,7 @@ export const noExtras: RouteExtrasView = {
 export function aRouteProtection(overrides: Partial<RouteProtectionView> = {}): RouteProtectionView {
   return {
     routeId: 'route-1',
+    host: 'shop.example.com',
     level: 'standard',
     levelSource: 'cluster',
     mode: 'enforce',

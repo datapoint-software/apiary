@@ -18,6 +18,15 @@
         <ap-copy-text [text]="redirectUri" />
         <span class="ap-help">{{ 'Use the address people open Apiary at. Each address needs its own redirect URI at the provider.' | t }}</span>
       </div>
+      @if (routeCallbacks().length > 0) {
+        <div class="ap-field">
+          <span class="ap-label">{{ 'Redirect URIs for routes' | t }}</span>
+          @for (callback of routeCallbacks(); track callback) {
+            <ap-copy-text [text]="callback" />
+          }
+          <span class="ap-help">{{ 'These routes ask visitors to sign in first. Register each address too, or signing in to it fails at the provider.' | t }}</span>
+        </div>
+      }
       <div class="ap-grid-2">
         <ap-field [label]="'Name on the sign-in button' | t" [field]="settings.displayName" [help]="'Such as Entra ID or Keycloak.' | t">
           <input class="ap-input" [formField]="settings.displayName" autocomplete="off" />

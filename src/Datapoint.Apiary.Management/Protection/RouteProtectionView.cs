@@ -4,6 +4,7 @@ namespace Datapoint.Apiary.Management.Protection;
 
 public sealed record RouteProtectionView(
     Guid RouteId,
+    string Host,
     AppliedLevel Level,
     ProtectionSource LevelSource,
     ProtectionMode Mode,

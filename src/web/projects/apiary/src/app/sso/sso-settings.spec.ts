@@ -2,10 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Toaster, provideErrorMessages } from '@datapoint/apiary-ui';
-import { SsoSettingsView } from '../api/models';
+import { ProtectionView, SsoSettingsView } from '../api/models';
 import { appMessages } from '../errors/app-messages';
 import { answerClusterStatus, nextRequest } from '../testing/backend';
 import { aProblem } from '../testing/builders';
+import { aProtectionView, aRouteSummary } from '../testing/protection-builders';
 import { byLabel, byRole, errorOf, settle, textOf, type } from '../testing/dom';
 import { SsoSettings } from './sso-settings';
 
@@ -40,7 +41,7 @@ interface Rendered {
   readonly backend: HttpTestingController;
 }
 
-async function render(view: SsoSettingsView = notSetUp): Promise<Rendered> {
+async function render(view: SsoSettingsView = notSetUp, protection: ProtectionView = aProtectionView()): Promise<Rendered> {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(now);
   TestBed.configureTestingModule({
@@ -50,6 +51,7 @@ async function render(view: SsoSettingsView = notSetUp): Promise<Rendered> {
   const backend = TestBed.inject(HttpTestingController);
   fixture.detectChanges();
   backend.expectOne('/api/sso/get').flush(view);
+  backend.expectOne('/api/protection/get').flush(protection);
   await answerClusterStatus(backend);
   await settle(fixture);
   return { fixture, backend };
@@ -82,6 +84,14 @@ function offerSwitch(fixture: ComponentFixture<SsoSettings>): HTMLInputElement {
 afterEach(() => vi.useRealTimers());
 
 describe('SsoSettings', () => {
+  it('lists the redirect URIs that routes asking visitors to sign in need', async () => {
+    const routes = [aRouteSummary({ host: 'shop.example.com', extras: ['signIn'] }), aRouteSummary({ routeId: 'r2', host: 'blog.example.com', extras: [] })];
+    const { fixture } = await render(keycloak, aProtectionView({ routes }));
+
+    expect(textOf(fixture)).toContain('https://shop.example.com/.apiary/sign-in/callback');
+    expect(textOf(fixture)).not.toContain('blog.example.com');
+  });
+
   it('says single sign-on isn’t set up yet', async () => {
     const { fixture } = await render();
 

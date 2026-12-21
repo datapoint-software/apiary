@@ -988,7 +988,7 @@ const PT_TEXT = new Map(Object.entries({
   'Who gets through': 'Quem passa', 'Tell the app who signed in': 'Dizer à aplicação quem iniciou sessão', 'Sends': 'Envia', 'and': 'e',
   ', and removes them from visitors’ own requests so they can’t be faked.': ', e remove-os dos pedidos dos próprios visitantes, para que não possam ser falsificados.',
   'Add this to the provider’s redirect addresses': 'Adicione isto aos endereços de redirecionamento do fornecedor',
-  'Apiary handles that path on this hostname. Visitors stay signed in for 12 hours.': 'O Apiary trata esse caminho neste nome de anfitrião. Os visitantes mantêm a sessão durante 12 horas.',
+  'Apiary handles that path on this hostname. Every hour, it checks with the provider again, without a click while the person is still signed in there.': 'O Apiary trata esse caminho neste nome de anfitrião. A cada hora, volta a confirmar com o fornecedor, sem cliques enquanto a pessoa tiver sessão iniciada lá.',
   'Group names are 100 characters at most.': 'Os nomes dos grupos têm no máximo 100 caracteres.',
   'Authority': 'Autoridade', 'Replace the authority’s certificate': 'Substituir o certificado da autoridade', 'Certificate of your authority': 'Certificado da sua autoridade',
   'PEM. Only the public certificate, never its key. Clients’ certificates must chain to it.': 'PEM. Só o certificado público, nunca a chave. Os certificados dos clientes têm de estar encadeados nele.',

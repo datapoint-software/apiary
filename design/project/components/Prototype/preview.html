@@ -5322,7 +5322,7 @@ ${field({ name: 'codes', label: 'Countries', value: x.codes.join(', '), data: tr
       extraDialog({ r, id: 'sso', title: `Ask visitors of ${esc(routeLabel(r))} to sign in`, label: 'Sign in first', after, size: 'lg',
         body: `${field({ name: 'groups', label: 'Who gets through', optional: true, value: x.groups.join(', '), data: true, placeholder: 'staff, contractors', attrs: 'autocomplete="off" spellcheck="false"', help: `Groups from ${esc(access().sso.displayName)}, separated by commas. Leave empty to let anyone who can sign in through.` })}
 <label class="ap-choice"><input class="ap-check" type="checkbox" name="headers"${x.headers ? ' checked' : ''}><span class="ap-choice-text"><span>Tell the app who signed in</span><span class="ap-help">Sends <span class="ap-data">X-Apiary-User-Email</span>, <span class="ap-data">X-Apiary-User-Name</span> and <span class="ap-data">X-Apiary-User-Groups</span>, and removes them from visitors’ own requests so they can’t be faked.</span></span></label>
-<div class="ap-field"><span class="ap-label">Add this to the provider’s redirect addresses</span>${copyText(`https://${r.host}/.apiary/sign-in`)}<span class="ap-help">Apiary handles that path on this hostname. Visitors stay signed in for 12 hours.</span></div>`,
+<div class="ap-field"><span class="ap-label">Add this to the provider’s redirect addresses</span>${copyText(`https://${r.host}/.apiary/sign-in/callback`)}<span class="ap-help">Apiary handles that path on this hostname. Every hour, it checks with the provider again, without a click while the person is still signed in there.</span></div>`,
         rules: { groups: v => (String(v).split(',').map(g => g.trim()).filter(Boolean).some(g => g.length > 100) ? 'Group names are 100 characters at most.' : null) },
         read: v => ({ groups: String(v.groups).split(',').map(g => g.trim()).filter(Boolean), headers: !!v.headers }) });
     },
@@ -7288,7 +7288,7 @@ const PT_TEXT = new Map(Object.entries({
   'Who gets through': 'Quem passa', 'Tell the app who signed in': 'Dizer à aplicação quem iniciou sessão', 'Sends': 'Envia', 'and': 'e',
   ', and removes them from visitors’ own requests so they can’t be faked.': ', e remove-os dos pedidos dos próprios visitantes, para que não possam ser falsificados.',
   'Add this to the provider’s redirect addresses': 'Adicione isto aos endereços de redirecionamento do fornecedor',
-  'Apiary handles that path on this hostname. Visitors stay signed in for 12 hours.': 'O Apiary trata esse caminho neste nome de anfitrião. Os visitantes mantêm a sessão durante 12 horas.',
+  'Apiary handles that path on this hostname. Every hour, it checks with the provider again, without a click while the person is still signed in there.': 'O Apiary trata esse caminho neste nome de anfitrião. A cada hora, volta a confirmar com o fornecedor, sem cliques enquanto a pessoa tiver sessão iniciada lá.',
   'Group names are 100 characters at most.': 'Os nomes dos grupos têm no máximo 100 caracteres.',
   'Authority': 'Autoridade', 'Replace the authority’s certificate': 'Substituir o certificado da autoridade', 'Certificate of your authority': 'Certificado da sua autoridade',
   'PEM. Only the public certificate, never its key. Clients’ certificates must chain to it.': 'PEM. Só o certificado público, nunca a chave. Os certificados dos clientes têm de estar encadeados nele.',

@@ -52,6 +52,7 @@ export class RouteExtras {
     const view = this.view();
     const data: ExtrasDialogData = {
       routeId: view.routeId,
+      host: view.host,
       label: this.label(),
       kind: row.kind,
       extras: view.extras,

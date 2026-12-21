@@ -643,6 +643,7 @@ export interface RouteExtrasView {
 
 export interface RouteProtectionView {
   readonly routeId: string;
+  readonly host: string;
   readonly level: AppliedLevel;
   readonly levelSource: ProtectionSource;
   readonly mode: ProtectionMode;

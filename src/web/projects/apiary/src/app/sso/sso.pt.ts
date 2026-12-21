@@ -1,6 +1,8 @@
 import { TextCatalog } from '@datapoint/apiary-ui';
 
 export const ssoPortuguese: TextCatalog = {
+  'Redirect URIs for routes': 'URIs de redirecionamento das rotas',
+  'These routes ask visitors to sign in first. Register each address too, or signing in to it fails at the provider.': 'Estas rotas pedem aos visitantes que iniciem sessão primeiro. Registe também cada endereço, ou o início de sessão falha no fornecedor.',
   'Single sign-on': 'Início de sessão único',
   'Let people sign in through your identity provider, with OpenID Connect.':
     'Permita que as pessoas iniciem sessão através do seu fornecedor de identidade, com OpenID Connect.',

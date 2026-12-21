@@ -37,6 +37,11 @@
         @if (!data.hasSingleSignOn) {
           <ap-banner tone="warn" [heading]="'Single sign-on isn’t set up' | t">{{ 'An Administrator needs to set it up first, under Single sign-on.' | t }}</ap-banner>
         }
+        <div class="ap-field">
+          <span class="ap-label">{{ 'Add this redirect URI at your identity provider' | t }}</span>
+          <ap-copy-text [text]="callback" />
+          <span class="ap-help">{{ 'Each hostname that asks visitors to sign in needs its own. Single sign-on lists them all.' | t }}</span>
+        </div>
         <ap-field
           [label]="'Groups allowed in' | t"
           [field]="extras.groups"

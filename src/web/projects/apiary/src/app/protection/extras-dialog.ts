@@ -3,12 +3,15 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormField, form } from '@angular/forms/signals';
 import { ApiProblem, Banner, Button, ErrorSummary, Field, Form, TranslatePipe, problemErrors } from '@datapoint/apiary-ui';
 import { Api } from '../api/api';
+import { CopyText } from '../auth/copy-text';
 import { RouteExtrasView } from '../api/models';
 import { linesOf } from './exception-rules';
+import { signInCallback } from './sign-in-callbacks';
 import { ExtraKind, ExtrasModel, codesOf, extrasModel, extrasRules } from './extras-rules';
 
 export interface ExtrasDialogData {
   readonly routeId: string;
+  readonly host: string;
   readonly label: string;
   readonly kind: ExtraKind;
   readonly extras: RouteExtrasView;
@@ -77,7 +80,7 @@ export function extrasBody(routeId: string, extras: RouteExtrasView, kind: Extra
 
 @Component({
   selector: 'ap-extras-dialog',
-  imports: [Form, Field, FormField, ErrorSummary, Banner, Button, TranslatePipe],
+  imports: [Form, Field, FormField, ErrorSummary, Banner, Button, CopyText, TranslatePipe],
   templateUrl: './extras-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -86,6 +89,7 @@ export class ExtrasDialog {
   protected readonly data = inject<ExtrasDialogData>(DIALOG_DATA);
   private readonly api = inject(Api);
   protected readonly name = extraNames[this.data.kind];
+  protected readonly callback = signInCallback(this.data.host);
   private readonly model = signal<ExtrasModel>(extrasModel(this.data.kind, this.data.extras));
   protected readonly extras = form(this.model, extrasRules);
   protected readonly isBlocked =
