@@ -6,6 +6,11 @@
     }
   </ap-banner>
 }
+@if (view().countryFileMissing) {
+  <ap-banner tone="warn" [heading]="'The country file is missing' | t">
+    {{ 'Some routes allow or block countries, but this replica has no country file, so their country rules let every request through. Mount the file again and set Apiary__Protection__CountryFile to its path.' | t }}
+  </ap-banner>
+}
 @if (isMonitoringUpgrade()) {
   <ap-banner tone="info" [heading]="'Protection is monitoring your routes' | t">
     {{ upgradeText() }}

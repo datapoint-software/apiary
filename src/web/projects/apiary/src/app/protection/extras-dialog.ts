@@ -15,6 +15,7 @@ export interface ExtrasDialogData {
   readonly hasCountryFile: boolean;
   readonly hasSingleSignOn: boolean;
   readonly hasDatacenterList: boolean;
+  readonly hasTrustedProxies: boolean;
 }
 
 export const extraNames: Readonly<Record<ExtraKind, string>> = {

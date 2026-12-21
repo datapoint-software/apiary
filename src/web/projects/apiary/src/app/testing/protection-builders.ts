@@ -18,6 +18,8 @@ export function aProtectionView(overrides: Partial<ProtectionView> = {}): Protec
     unknownHosts: 'close',
     upgrade: null,
     hasCountryFile: false,
+    countryFileMissing: false,
+    hasTrustedProxies: false,
     stats: { blocked: 0, wouldBlock: 0, addresses: 0, bans: 0, wouldBlockByRoute: {}, matchesByReason: {} },
     projects: [],
     routes: [],
@@ -72,6 +74,7 @@ export function aRouteProtection(overrides: Partial<RouteProtectionView> = {}): 
     hasCountryFile: false,
     hasSingleSignOn: false,
     hasDatacenterList: false,
+    hasTrustedProxies: false,
     ...overrides,
   };
 }

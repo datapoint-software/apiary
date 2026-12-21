@@ -12,6 +12,8 @@ public sealed record ProtectionView(
     UnknownHosts UnknownHosts,
     ProtectionUpgrade? Upgrade,
     bool HasCountryFile,
+    bool CountryFileMissing,
+    bool HasTrustedProxies,
     ProtectionStats Stats,
     IReadOnlyList<ProjectProtectionView> Projects,
     IReadOnlyList<RouteProtectionSummary> Routes);

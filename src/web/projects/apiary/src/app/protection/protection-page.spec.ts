@@ -58,6 +58,12 @@ describe('ProtectionPage', () => {
     expect(textOf(fixture)).toContain('From 2 addresses');
   });
 
+  it('warns when routes use countries but the country file is missing', async () => {
+    const { fixture } = await render(aProtectionView({ countryFileMissing: true }));
+
+    expect(textOf(fixture)).toContain('The country file is missing');
+  });
+
   it('lists routes with their own settings', async () => {
     const own = aRouteSummary({ routeId: 'route-2', host: 'api.example.com', levelSource: 'route', level: 'basic', exceptions: 2 });
     const { fixture } = await render(aProtectionView({ routes: [aRouteSummary(), own] }));

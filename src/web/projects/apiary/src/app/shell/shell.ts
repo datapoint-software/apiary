@@ -220,7 +220,7 @@ export class Shell {
   private protectionGroup(t: (text: string) => string): NavGroup {
     const view = this.protection.hasValue() ? this.protection.value() : undefined;
     const now = Date.now();
-    const isAlerting = !!view && (view.mode === 'monitor' || activeAttacks(view, now).length > 0);
+    const isAlerting = !!view && (view.mode === 'monitor' || view.countryFileMissing || activeAttacks(view, now).length > 0);
     return {
       title: t('Protection'),
       items: [

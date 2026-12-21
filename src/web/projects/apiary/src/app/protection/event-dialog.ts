@@ -18,7 +18,7 @@ export interface EventDialogData {
 
 export type EventChoice = 'ban' | 'allow';
 
-const unexemptable = new Set(['manual', 'deny', 'list', 'path']);
+const unexemptable = new Set(['manual', 'deny', 'list', 'path', 'forwarded']);
 const instructionLike = /ignore|instruction|assistant|system prompt/i;
 
 @Component({

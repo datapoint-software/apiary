@@ -9,6 +9,12 @@
         @if (!data.hasCountryFile) {
           <ap-banner tone="warn" [heading]="'No country file' | t">{{ 'An Administrator needs to mount one first. See Countries on the Protection page.' | t }}</ap-banner>
         }
+        <p class="ap-caption" style="margin: 0">
+          {{ 'Country rules need each visitor’s real address: Apiary’s host-mode ports, or a load balancer added under Trusted proxies. Behind Swarm’s ingress network every visitor looks local.' | t }}
+          @if (!data.hasTrustedProxies) {
+            {{ 'No trusted proxies are set up, so a request another proxy forwards is refused by an allow list.' | t }}
+          }
+        </p>
         <ap-field [label]="'Visitors from these countries are' | t" [field]="extras.countryMode">
           <select class="ap-select" [formField]="extras.countryMode">
             <option value="block">{{ 'Blocked' | t }}</option>

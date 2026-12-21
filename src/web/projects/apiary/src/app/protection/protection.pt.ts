@@ -1,6 +1,11 @@
 import { TextCatalog } from '@datapoint/apiary-ui';
 
 export const protectionPortuguese: TextCatalog = {
+  'The country file is missing': 'Falta o ficheiro de países',
+  'Some routes allow or block countries, but this replica has no country file, so their country rules let every request through. Mount the file again and set Apiary__Protection__CountryFile to its path.': 'Algumas rotas permitem ou bloqueiam países, mas esta réplica não tem ficheiro de países, por isso as regras de países deixam passar todos os pedidos. Volte a montar o ficheiro e defina Apiary__Protection__CountryFile com o seu caminho.',
+  'Forwarded by a proxy that isn’t trusted': 'Reencaminhado por um proxy que não é de confiança',
+  'Country rules need each visitor’s real address: Apiary’s host-mode ports, or a load balancer added under Trusted proxies. Behind Swarm’s ingress network every visitor looks local.': 'As regras de países precisam do endereço real de cada visitante: as portas em modo host do Apiary, ou um balanceador de carga adicionado em Proxies de confiança. Atrás da rede ingress do Swarm, todos os visitantes parecem locais.',
+  'No trusted proxies are set up, so a request another proxy forwards is refused by an allow list.': 'Não há proxies de confiança configurados, por isso uma lista de permitidos recusa os pedidos reencaminhados por outro proxy.',
   '{address} can reach every route again. Its next ban starts short again.': '{address} pode voltar a aceder a todas as rotas. O próximo banimento volta a ser curto.',
   '{address} is blocked on every route, on every replica.': '{address} está bloqueado em todas as rotas, em todas as réplicas.',
   '{ago} by {by}': '{ago} por {by}',

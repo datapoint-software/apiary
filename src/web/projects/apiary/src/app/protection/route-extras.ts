@@ -57,6 +57,7 @@ export class RouteExtras {
       hasCountryFile: view.hasCountryFile,
       hasSingleSignOn: view.hasSingleSignOn,
       hasDatacenterList: view.hasDatacenterList,
+      hasTrustedProxies: view.hasTrustedProxies,
     };
     const saved = await openDialog<boolean, ExtrasDialogData>(this.dialog, ExtrasDialog, data);
     if (saved) {

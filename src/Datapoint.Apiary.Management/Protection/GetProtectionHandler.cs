@@ -28,6 +28,8 @@ public sealed class GetProtectionHandler(IClusterState cluster, IProtectionEnvir
             protection.UnknownHosts,
             protection.Upgrade,
             environment.HasCountryFile,
+            !environment.HasCountryFile && state.Routes.Values.Any(r => r.Protection?.Extras.Countries is not null),
+            !state.TrustedProxies.IsEmpty,
             ProtectionStats.Of(events, state.Bans.Values.Count(b => b.IsActive(now))),
             projects,
             routes);

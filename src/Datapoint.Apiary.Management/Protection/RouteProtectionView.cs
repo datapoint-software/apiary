@@ -16,4 +16,5 @@ public sealed record RouteProtectionView(
     RouteExtrasView Extras,
     bool HasCountryFile,
     bool HasSingleSignOn,
-    bool HasDatacenterList);
+    bool HasDatacenterList,
+    bool HasTrustedProxies);

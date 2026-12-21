@@ -117,7 +117,8 @@ const otherReasons: Readonly<Record<string, string>> = {
   path: 'Unsafe path',
   countries: 'Country',
   signIn: 'Not signed in',
-  clientCertificates: 'No client certificate',
+  certificate: 'No client certificate',
+  forwarded: 'Forwarded by a proxy that isn’t trusted',
   paths: 'Outside the allowed paths',
   json: 'JSON limits',
 };

@@ -601,6 +601,8 @@ export interface ProtectionView {
   readonly unknownHosts: 'close' | 'notFoundPage';
   readonly upgrade: { readonly at: string; readonly version: string } | null;
   readonly hasCountryFile: boolean;
+  readonly countryFileMissing: boolean;
+  readonly hasTrustedProxies: boolean;
   readonly stats: ProtectionStats;
   readonly projects: readonly ProjectProtectionView[];
   readonly routes: readonly RouteProtectionSummary[];
@@ -654,6 +656,7 @@ export interface RouteProtectionView {
   readonly hasCountryFile: boolean;
   readonly hasSingleSignOn: boolean;
   readonly hasDatacenterList: boolean;
+  readonly hasTrustedProxies: boolean;
 }
 
 export interface SecurityEventView {
