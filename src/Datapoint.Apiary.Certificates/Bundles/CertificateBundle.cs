@@ -65,7 +65,7 @@ public sealed record CertificateBundle(CertificateMaterial? Material, Certificat
         }
     }
 
-    public static SslStreamCertificateContext? Context(CertificateMaterial material)
+    public static SslStreamCertificateContext? Context(CertificateMaterial material, SslCertificateTrust? trust = null)
     {
         var chain = ReadChain(material.ChainPem);
         if (chain.Count == 0)
@@ -82,7 +82,7 @@ public sealed record CertificateBundle(CertificateMaterial? Material, Certificat
             }
 
             var leaf = X509CertificateLoader.LoadPkcs12(withKey.Export(X509ContentType.Pkcs12), password: null);
-            return SslStreamCertificateContext.Create(leaf, [.. chain.Skip(1)], offline: true);
+            return SslStreamCertificateContext.Create(leaf, [.. chain.Skip(1)], offline: true, trust);
         }
         finally
         {

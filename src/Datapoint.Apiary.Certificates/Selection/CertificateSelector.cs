@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Net.Security;
 using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using Datapoint.Apiary.Certificates.Bundles;
 using Datapoint.Apiary.Cluster.Certificates;
 using Datapoint.Apiary.Cluster.State;
@@ -19,6 +20,7 @@ public sealed partial class CertificateSelector : IDisposable
     private FrozenDictionary<string, SslStreamCertificateContext> _byHost = FrozenDictionary<string, SslStreamCertificateContext>.Empty;
     private FrozenSet<string> _served = FrozenSet<string>.Empty;
     private FrozenSet<string> _askingForCertificates = FrozenSet<string>.Empty;
+    private Dictionary<string, SslCertificateTrust?> _trusts = new(StringComparer.Ordinal);
     private long _builtAt = -1;
 
     public CertificateSelector(IClusterState cluster, ILogger<CertificateSelector> logger)
@@ -62,7 +64,7 @@ public sealed partial class CertificateSelector : IDisposable
     private SslProtocols Protocols() =>
         _cluster.Current.Protection?.Tls is Cluster.Protection.TlsVersions.Tls13Only ? SslProtocols.Tls13 : SslProtocols.Tls12 | SslProtocols.Tls13;
 
-    private static bool AcceptClientCertificateForTheRouteToCheck(object sender, System.Security.Cryptography.X509Certificates.X509Certificate? certificate, System.Security.Cryptography.X509Certificates.X509Chain? chain, SslPolicyErrors errors) => true;
+    private static bool AcceptClientCertificateForTheRouteToCheck(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors) => true;
 
     public void Dispose() => _subscription.Dispose();
 
@@ -92,18 +94,22 @@ public sealed partial class CertificateSelector : IDisposable
                 .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.Material!.NotAfter).First(), StringComparer.Ordinal);
             var contexts = new Dictionary<string, SslStreamCertificateContext>(StringComparer.Ordinal);
             var byHost = new Dictionary<string, SslStreamCertificateContext>(StringComparer.Ordinal);
+            var authorities = AuthoritiesByHost(state);
+            var trusts = new Dictionary<string, SslCertificateTrust?>(StringComparer.Ordinal);
             foreach (var (host, certificate) in Served(state, automatic))
             {
-                if (certificate?.Material is { } material && material.Covers(host) && ContextFor(certificate.Name, material, contexts) is { } context)
+                var authority = authorities.GetValueOrDefault(host);
+                if (certificate?.Material is { } material && material.Covers(host) && ContextFor(certificate.Name, material, authority, contexts, trusts) is { } context)
                 {
                     byHost[host] = context;
                 }
             }
 
             _contexts = contexts;
+            _trusts = trusts;
             _byHost = byHost.ToFrozenDictionary(StringComparer.Ordinal);
             _served = Served(state, automatic).Select(s => s.Host).ToFrozenSet(StringComparer.Ordinal);
-            _askingForCertificates = state.Routes.Values.Where(r => r.Protection?.Extras.ClientCertificates is not null).Select(r => r.Host).ToFrozenSet(StringComparer.Ordinal);
+            _askingForCertificates = authorities.Keys.ToFrozenSet(StringComparer.Ordinal);
             _builtAt = state.Index;
         }
     }
@@ -121,27 +127,71 @@ public sealed partial class CertificateSelector : IDisposable
         }
     }
 
-    private SslStreamCertificateContext? ContextFor(string name, CertificateMaterial material, Dictionary<string, SslStreamCertificateContext> contexts)
+    /// <summary>The authorities each hostname's routes accept client certificates from, as one key: a host with several routes asks for all of them.</summary>
+    private static Dictionary<string, string> AuthoritiesByHost(ApiaryState state) =>
+        state.Routes.Values
+            .Where(r => r.Protection?.Extras.ClientCertificates is not null)
+            .GroupBy(r => r.Host, StringComparer.Ordinal)
+            .ToDictionary(
+                g => g.Key,
+                g => string.Join('\n', g.Select(r => r.Protection!.Extras.ClientCertificates!.AuthorityPem.Trim()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)),
+                StringComparer.Ordinal);
+
+    private SslStreamCertificateContext? ContextFor(
+        string name, CertificateMaterial material, string? authorities, Dictionary<string, SslStreamCertificateContext> contexts, Dictionary<string, SslCertificateTrust?> trusts)
     {
-        if (contexts.TryGetValue(material.Thumbprint, out var context))
+        var key = authorities is null ? material.Thumbprint : $"{material.Thumbprint}|{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(authorities)))}";
+        if (contexts.TryGetValue(key, out var context))
         {
             return context;
         }
 
-        context = _contexts.GetValueOrDefault(material.Thumbprint) ?? Load(name, material);
+        context = _contexts.GetValueOrDefault(key) ?? Load(name, material, authorities is null ? null : TrustFor(authorities, trusts));
         if (context is not null)
         {
-            contexts[material.Thumbprint] = context;
+            contexts[key] = context;
         }
 
         return context;
     }
 
-    private SslStreamCertificateContext? Load(string name, CertificateMaterial material)
+    /// <summary>
+    /// Names the authorities in the handshake, so browsers offer only certificates they issued instead of every one the
+    /// visitor has. Only Linux, where Apiary runs, can send them; elsewhere the handshake asks without names.
+    /// </summary>
+    private SslCertificateTrust? TrustFor(string authorities, Dictionary<string, SslCertificateTrust?> trusts)
+    {
+        if (trusts.TryGetValue(authorities, out var trust) || _trusts.TryGetValue(authorities, out trust))
+        {
+            trusts[authorities] = trust;
+            return trust;
+        }
+
+        trust = OperatingSystem.IsLinux() ? SentTrust(authorities) : null;
+        trusts[authorities] = trust;
+        return trust;
+    }
+
+    private static SslCertificateTrust? SentTrust(string authorities)
+    {
+        var collection = new X509Certificate2Collection();
+        try
+        {
+            collection.ImportFromPem(authorities);
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            return null;
+        }
+
+        return collection.Count == 0 ? null : SslCertificateTrust.CreateForX509Collection(collection, sendTrustInHandshake: true);
+    }
+
+    private SslStreamCertificateContext? Load(string name, CertificateMaterial material, SslCertificateTrust? trust)
     {
         try
         {
-            return CertificateBundle.Context(material);
+            return CertificateBundle.Context(material, trust);
         }
         catch (Exception exception) when (exception is ArgumentException or System.Security.Cryptography.CryptographicException)
         {

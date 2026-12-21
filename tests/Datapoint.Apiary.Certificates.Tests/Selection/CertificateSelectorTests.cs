@@ -143,6 +143,40 @@ public sealed class CertificateSelectorTests : IDisposable
         Assert.False(_selector.OptionsFor("blog.example.com").ClientCertificateRequired);
     }
 
+    [Fact]
+    public async Task The_handshake_names_the_authority_so_browsers_offer_only_its_certificates()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Only Linux sends the accepted authorities in the handshake.");
+        var authority = TestCertificates.SelfSigned("devices.example.com");
+        using var authorityCertificate = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(authority.ChainPem);
+        var route = ARoute(host: "shop.example.com");
+        var extras = new RouteExtras { ClientCertificates = new ClientCertificates(authority.ChainPem, authorityCertificate.Subject, DateTimeOffset.UtcNow.AddYears(1), null) };
+        await AppendAsync(new RouteSaved(route), new CertificateSaved(Automatic("shop.example.com")), new RouteProtectionSaved(route.Id, new RouteProtection { Extras = extras }));
+
+        var issuers = await AcceptableIssuersAsync("shop.example.com");
+
+        Assert.Contains(authorityCertificate.Subject, issuers);
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5359", Justification = "A test handshake against a self-signed certificate; it only reads which authorities the server names.")]
+    private async Task<string[]> AcceptableIssuersAsync(string host)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        using var client = new System.Net.Sockets.TcpClient();
+        await client.ConnectAsync(System.Net.IPAddress.Loopback, ((System.Net.IPEndPoint)listener.LocalEndpoint).Port, ct);
+        using var accepted = await listener.AcceptTcpClientAsync(ct);
+        string[] issuers = [];
+        await using var server = new System.Net.Security.SslStream(accepted.GetStream());
+        await using var browser = new System.Net.Security.SslStream(
+            client.GetStream(), leaveInnerStreamOpen: false, (_, _, _, _) => true, (_, _, _, _, acceptable) => { issuers = acceptable; return null!; });
+        var serving = server.AuthenticateAsServerAsync(_selector.OptionsFor(host), ct);
+        await browser.AuthenticateAsClientAsync(host);
+        await serving;
+        return issuers;
+    }
+
     private static FallbackCertificate Fallback() => new();
 
     private sealed class FallbackCertificate : IDisposable
