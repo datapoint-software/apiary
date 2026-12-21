@@ -3,9 +3,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideErrorMessages } from '@datapoint/apiary-ui';
+import { Confirmer, provideErrorMessages } from '@datapoint/apiary-ui';
 import { RouteProtectionView } from '../api/models';
 import { appMessages } from '../errors/app-messages';
+import { AcceptingConfirmer } from '../testing/accepting-confirmer';
 import { answerClusterStatus, nextRequest } from '../testing/backend';
 import { ClosingDialog } from '../testing/closing-dialog';
 import { byLabel, byRole, choose, settle, textOf } from '../testing/dom';
@@ -19,7 +20,7 @@ interface Rendered {
 
 async function render(view: RouteProtectionView | null, stack?: string): Promise<Rendered> {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideErrorMessages(appMessages), { provide: Dialog, useValue: new ClosingDialog() }],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideErrorMessages(appMessages), { provide: Dialog, useValue: new ClosingDialog() }, { provide: Confirmer, useValue: new AcceptingConfirmer() }],
   });
   const fixture = TestBed.createComponent(RouteProtectionSection);
   fixture.componentRef.setInput('routeId', view?.routeId);
@@ -66,6 +67,16 @@ describe('RouteProtectionSection', () => {
     const { fixture } = await render(aRouteProtection(), 'shop');
 
     expect(byLabel<HTMLSelectElement>(fixture, 'Level').disabled).toBe(true);
+  });
+
+  it('signs everyone out of a route that asks visitors to sign in', async () => {
+    const extras = { ...noExtras, signIn: { groups: ['admins'], sendIdentity: true } };
+    const { fixture, backend } = await render(aRouteProtection({ extras }));
+
+    byRole<HTMLButtonElement>(fixture, 'button', 'Sign everyone out…').click();
+    const request = await nextRequest(backend, '/api/protection/sign-out-route');
+
+    expect(request.request.body).toEqual({ routeId: aRouteProtection().routeId });
   });
 
   it('turns off one extra and keeps the others', async () => {

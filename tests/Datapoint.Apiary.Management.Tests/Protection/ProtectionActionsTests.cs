@@ -284,6 +284,32 @@ public sealed class ProtectionActionsTests : IDisposable
     }
 
     [Fact]
+    public async Task Signing_everyone_out_replaces_only_the_route_s_cookie_key()
+    {
+        var route = ARouteIn();
+        var gate = new SignInGate(["admins"], SendIdentity: true, Convert.ToBase64String(new byte[32]));
+        _host.Seed(new RouteProtectionSaved(route.Id, new RouteProtection { Extras = new RouteExtras { SignIn = gate } }));
+        _host.SignedIn();
+
+        await _host.SendAsync(new SignOutRoute(route.Id));
+
+        var signIn = _host.State.Routes[route.Id].Protection!.Extras.SignIn!;
+        Assert.Equal((gate.Groups, gate.SendIdentity), (signIn.Groups, signIn.SendIdentity));
+        Assert.NotEqual(gate.CookieKey, signIn.CookieKey);
+    }
+
+    [Fact]
+    public async Task Signing_everyone_out_needs_sign_in_on()
+    {
+        var route = ARouteIn();
+        _host.SignedIn();
+
+        var failed = await Assert.ThrowsAsync<ActionFailedException>(() => _host.SendAsync(new SignOutRoute(route.Id)));
+
+        Assert.Equal(ErrorCodes.ProtectionSignInOff, failed.Code);
+    }
+
+    [Fact]
     public async Task A_route_created_after_an_upgrade_enforces()
     {
         var project = _host.AProjectIn();

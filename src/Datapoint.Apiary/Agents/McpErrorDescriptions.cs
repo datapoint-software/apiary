@@ -190,6 +190,7 @@ public static partial class McpErrorDescriptions
         ["protection.countryCode"] = "Use two-letter ISO 3166 country codes, such as PT or ES.",
         ["protection.noCountryFile"] = "No replica has a country file, so countries can't be checked. Ask the user to set Apiary__Protection__CountryFile to an MMDB file on every replica.",
         ["protection.noDatacenterList"] = "Blocking datacenters needs an address list for datacenter networks. Add one with protection.add-address-list first.",
+        ["protection.signInOff"] = "The route doesn't ask visitors to sign in first, so nobody is signed in to it.",
         ["protection.signInNeedsSso"] = "Asking visitors to sign in needs single sign-on set up for the cluster first.",
         ["protection.authorityInvalid"] = "Use the PEM of a certificate authority's certificate that hasn't expired, without a private key.",
         ["protection.cspInvalid"] = "Use a Content-Security-Policy of at most 2048 characters on one line.",

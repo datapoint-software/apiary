@@ -31,6 +31,7 @@ const labels: Record<string, string> = {
   'protection.end-cluster-attack': 'ended Under attack for the cluster',
   'protection.start-attack': 'turned on Under attack',
   'protection.end-attack': 'ended Under attack',
+  'protection.sign-out-route': 'signed everyone out of a route',
   'protection.set-project': 'changed a project’s protection',
   'protection.set-route': 'changed a route’s protection',
   'protection.set-override': 'changed a protection on a route',

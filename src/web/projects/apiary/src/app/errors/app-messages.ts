@@ -163,6 +163,7 @@ export const appMessages: MessageCatalog = {
   'protection.countryCode': () => 'Choose countries from the list.',
   'protection.noCountryFile': () => 'Countries need a country file on every replica. See the documentation for Apiary__Protection__CountryFile.',
   'protection.noDatacenterList': () => 'Add an address list for datacenter networks first.',
+  'protection.signInOff': () => 'This route doesn’t ask visitors to sign in.',
   'protection.signInNeedsSso': () => 'Set up single sign-on first.',
   'protection.authorityInvalid': () => 'Paste the certificate of a certificate authority, in PEM, that hasn’t expired. Never its private key.',
   'protection.cspInvalid': () => 'Enter a policy of at most 2048 characters on one line.',

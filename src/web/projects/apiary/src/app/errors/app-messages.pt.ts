@@ -176,6 +176,7 @@ export const appMessagesPortuguese: MessageCatalog = {
   'protection.countryCode': () => 'Escolha países da lista.',
   'protection.noCountryFile': () => 'Os países precisam de um ficheiro de países em todas as réplicas. Veja a documentação de Apiary__Protection__CountryFile.',
   'protection.noDatacenterList': () => 'Adicione primeiro uma lista de endereços de redes de datacenters.',
+  'protection.signInOff': () => 'Esta rota não pede aos visitantes que iniciem sessão.',
   'protection.signInNeedsSso': () => 'Configure primeiro o início de sessão único.',
   'protection.authorityInvalid': () => 'Cole o certificado de uma autoridade de certificação, em PEM, que não tenha expirado. Nunca a sua chave privada.',
   'protection.cspInvalid': () => 'Introduza uma política com no máximo 2048 caracteres numa só linha.',

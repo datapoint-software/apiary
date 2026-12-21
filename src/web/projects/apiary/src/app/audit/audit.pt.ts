@@ -65,6 +65,7 @@ export const auditPortuguese: TextCatalog = {
   'ended Under attack for the cluster': 'terminou Sob ataque para o cluster',
   'turned on Under attack': 'ligou Sob ataque',
   'ended Under attack': 'terminou Sob ataque',
+  'signed everyone out of a route': 'terminou a sessão de todos numa rota',
   'changed a project’s protection': 'alterou a proteção de um projeto',
   'changed a route’s protection': 'alterou a proteção de uma rota',
   'changed a protection on a route': 'alterou uma proteção numa rota',

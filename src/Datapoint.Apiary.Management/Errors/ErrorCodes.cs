@@ -198,6 +198,7 @@ public static class ErrorCodes
     public const string ProtectionNoCountryFile = "protection.noCountryFile";
     public const string ProtectionNoDatacenterList = "protection.noDatacenterList";
     public const string ProtectionSignInNeedsSso = "protection.signInNeedsSso";
+    public const string ProtectionSignInOff = "protection.signInOff";
     public const string ProtectionAuthorityInvalid = "protection.authorityInvalid";
     public const string ProtectionCspInvalid = "protection.cspInvalid";
     public const string ProtectionLabelLevel = "protection.labelLevel";
@@ -235,7 +236,7 @@ public static class ErrorCodes
         CertificateProviderDoesNotCover, CertificateWildcardNeedsDns, CertificateExists, CertificateNamesTooMany, CertificateNameInvalid, CertificateHostWithoutRoute,
         ProtectionUnknown, ProtectionExceptionNotFound, ProtectionExceptionsTooMany, ProtectionAddressesTooMany, ProtectionAttackHours, ProtectionRuleNotFound,
         ProtectionRulesTooMany, ProtectionRuleRegex, ProtectionDenyNotFound, ProtectionDenyDuplicate, ProtectionDenyEverything, ProtectionBanNotFound, ProtectionBanNetwork, ProtectionListNotFound,
-        ProtectionListUrl, ProtectionListDuplicate, ProtectionListsTooMany, ProtectionCountryCode, ProtectionNoCountryFile, ProtectionNoDatacenterList, ProtectionSignInNeedsSso, ProtectionAuthorityInvalid, ProtectionCspInvalid,
+        ProtectionListUrl, ProtectionListDuplicate, ProtectionListsTooMany, ProtectionCountryCode, ProtectionNoCountryFile, ProtectionNoDatacenterList, ProtectionSignInNeedsSso, ProtectionSignInOff, ProtectionAuthorityInvalid, ProtectionCspInvalid,
         ProtectionLabelLevel,
     ];
 }

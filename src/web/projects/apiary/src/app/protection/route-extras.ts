@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Button, I18n, TextParams, Toaster, TranslatePipe } from '@datapoint/apiary-ui';
+import { Button, Confirmer, I18n, TextParams, Toaster, TranslatePipe } from '@datapoint/apiary-ui';
 import { Api } from '../api/api';
 import { RouteExtrasView, RouteProtectionView } from '../api/models';
 import { WriteLock } from '../cluster/write-lock';
@@ -42,6 +42,7 @@ export class RouteExtras {
   private readonly toaster = inject(Toaster);
   private readonly i18n = inject(I18n);
   private readonly feedback = inject(ProtectionFeedback);
+  private readonly confirmer = inject(Confirmer);
   protected readonly rows = computed<readonly ExtraRow[]>(() => {
     const t = (text: string, values?: TextParams) => this.i18n.t(text, values);
     return extraKinds.map((kind) => ({ kind, name: extraNames[kind], summary: summaries[kind](this.view().extras, t) }));
@@ -62,6 +63,19 @@ export class RouteExtras {
     const saved = await openDialog<boolean, ExtrasDialogData>(this.dialog, ExtrasDialog, data);
     if (saved) {
       this.toaster.show(this.i18n.t('Every replica uses it within seconds.'), { heading: this.i18n.t('{name} saved', { name: this.i18n.t(row.name) }) });
+    }
+  }
+
+  protected async signOut(): Promise<void> {
+    const signedOut = await this.confirmer.confirm({
+      heading: this.i18n.t('Sign everyone out of {name}?', { name: this.label() }),
+      text: this.i18n.t('Everyone signed in to this route signs in again on their next page. Use it when someone shouldn’t have access any more and can’t wait an hour.'),
+      confirm: this.i18n.t('Sign everyone out'),
+      busy: this.i18n.t('Signing out…'),
+      action: () => this.api.send('protection.sign-out-route', { routeId: this.view().routeId }),
+    });
+    if (signedOut) {
+      this.toaster.show(this.i18n.t('Every replica uses it within seconds.'), { heading: this.i18n.t('Everyone signed out of {name}', { name: this.label() }) });
     }
   }
 

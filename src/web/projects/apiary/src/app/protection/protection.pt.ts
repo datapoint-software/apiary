@@ -1,6 +1,11 @@
 import { TextCatalog } from '@datapoint/apiary-ui';
 
 export const protectionPortuguese: TextCatalog = {
+  'Sign everyone out of {name}?': 'Terminar a sessão de todos em {name}?',
+  'Everyone signed in to this route signs in again on their next page. Use it when someone shouldn’t have access any more and can’t wait an hour.': 'Todos os que têm sessão iniciada nesta rota voltam a iniciar sessão na próxima página. Use quando alguém deixou de dever ter acesso e não pode esperar uma hora.',
+  'Sign everyone out': 'Terminar a sessão de todos',
+  'Sign everyone out…': 'Terminar a sessão de todos…',
+  'Everyone signed out of {name}': 'Sessões terminadas em {name}',
   'The country file is missing': 'Falta o ficheiro de países',
   'Some routes allow or block countries, but this replica has no country file, so their country rules let every request through. Mount the file again and set Apiary__Protection__CountryFile to its path.': 'Algumas rotas permitem ou bloqueiam países, mas esta réplica não tem ficheiro de países, por isso as regras de países deixam passar todos os pedidos. Volte a montar o ficheiro e defina Apiary__Protection__CountryFile com o seu caminho.',
   'Forwarded by a proxy that isn’t trusted': 'Reencaminhado por um proxy que não é de confiança',

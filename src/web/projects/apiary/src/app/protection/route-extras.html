@@ -16,6 +16,9 @@
         </div>
         @if (canWrite()) {
           <div class="ap-row" style="flex-wrap: nowrap">
+            @if (row.kind === 'signIn' && row.summary !== null) {
+              <button apWrite apButton size="small" type="button" (click)="signOut()">{{ 'Sign everyone out…' | t }}</button>
+            }
             @if (row.summary !== null) {
               <button apWrite apButton size="small" type="button" (click)="turnOff(row)">{{ 'Turn off' | t }}</button>
             }
