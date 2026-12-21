@@ -99,6 +99,19 @@ public sealed class ProtectionExtrasTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_local_visitor_passes_an_allow_list_only_when_it_reaches_apiary_directly()
+    {
+        await SeedAsync(new RouteExtras { Countries = new CountryRule(CountryMode.Allow, ["ES"]) });
+
+        using var direct = await SendAsync(HttpMethod.Get, "/");
+        using var forwarded = await SendAsync(HttpMethod.Get, "/", headers: ("X-Forwarded-For", "198.51.100.7"));
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Forbidden), (direct.StatusCode, forwarded.StatusCode));
+        var events = _app.Services.GetService(typeof(Datapoint.Apiary.Proxy.Protection.ProtectionEvents)) as Datapoint.Apiary.Proxy.Protection.ProtectionEvents;
+        Assert.Contains(events!.Snapshot(), e => e.Reason == "forwarded");
+    }
+
+    [Fact]
     public async Task A_blocked_country_shows_up_in_security_events_with_its_country()
     {
         await _app.SeedAsync(new TrustedProxySaved(new TrustedProxy(AnId(), "127.0.0.1", null)));

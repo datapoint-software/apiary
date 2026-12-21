@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using Datapoint.Apiary.Cluster.Protection;
 using Datapoint.Apiary.Cluster.Routes;
+using Datapoint.Apiary.Proxy.Forwarding;
 using Datapoint.Apiary.Proxy.Pages;
 using Datapoint.Apiary.Proxy.Protection.Countries;
 using Datapoint.Apiary.Proxy.Protection.SignIn;
@@ -15,6 +16,7 @@ public sealed class RouteExtrasGate(PublicPages publicPages, CountryDatabase cou
     public const string CountriesReason = "countries";
     public const string CertificateReason = "certificate";
     public const string JsonReason = "json";
+    public const string ForwardedReason = "forwarded";
     private int _missingCountries;
 
     public IResult? Check(HttpContext context, Route route, RoutePlan plan, ProtectionSnapshot snapshot, IPAddress? address, out string? reason)
@@ -26,7 +28,7 @@ public sealed class RouteExtrasGate(PublicPages publicPages, CountryDatabase cou
             return publicPages.NotFound();
         }
 
-        reason = Refusal(extras, snapshot, address);
+        reason = Refusal(context, extras, snapshot, address);
         if (reason is not null)
         {
             return publicPages.Forbidden();
@@ -44,14 +46,39 @@ public sealed class RouteExtrasGate(PublicPages publicPages, CountryDatabase cou
     public static string SignInStart(Guid routeId, HttpRequest request) =>
         $"{SignInPath}?route={routeId:N}&next={Uri.EscapeDataString(request.Path.Value + request.QueryString.Value)}";
 
-    private string? Refusal(RouteExtras extras, ProtectionSnapshot snapshot, IPAddress? address)
+    private string? Refusal(HttpContext context, RouteExtras extras, ProtectionSnapshot snapshot, IPAddress? address)
     {
         if (extras.Datacenter && snapshot.Datacenters.Contains(address))
         {
             return ProtectionCatalog.Datacenter;
         }
 
-        return extras.Countries is { } rule && !CountryAllowed(rule, address) ? CountriesReason : null;
+        return extras.Countries is { } rule ? CountryRefusal(context, rule, address) : null;
+    }
+
+    private string? CountryRefusal(HttpContext context, CountryRule rule, IPAddress? address)
+    {
+        if (!countries.IsAvailable || countries.CountryOf(address) is not null || rule.Mode is CountryMode.Block || !IsPrivate(address))
+        {
+            return CountryAllowed(rule, address) ? null : CountriesReason;
+        }
+
+        return IsForwardedByStranger(context) ? ForwardedReason : null;
+    }
+
+    /// <summary>
+    /// Whether a proxy that isn't trusted forwarded the request: its private address isn't the visitor's, so an allow
+    /// list by country can't let it through as a local one.
+    /// </summary>
+    public static bool IsForwardedByStranger(HttpContext context)
+    {
+        if (context.Features.Get<ProxiedRequest>() is not null)
+        {
+            return false;
+        }
+
+        var headers = context.Request.Headers;
+        return headers.ContainsKey(ForwardedChain.ForHeader) || headers.ContainsKey("Forwarded") || headers.ContainsKey("X-Real-IP");
     }
 
     private bool CountryAllowed(CountryRule rule, IPAddress? address)
