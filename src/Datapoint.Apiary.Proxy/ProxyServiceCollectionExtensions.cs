@@ -95,6 +95,7 @@ public static class ProxyServiceCollectionExtensions
         services.AddSingleton<ProtectionGate>();
         services.AddSingleton<ProtectionConnections>();
         services.AddHostedService<ProtectionMaintenance>();
+        services.AddHostedService<AddressListDownloads>();
         return services;
     }
 }
