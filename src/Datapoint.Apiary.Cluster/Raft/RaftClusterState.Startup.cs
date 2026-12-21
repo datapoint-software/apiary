@@ -313,11 +313,7 @@ public sealed partial class RaftClusterState
         var configuration = new RaftCluster.TcpConfiguration(new IPEndPoint(options.Value.BindAddress ?? (discovery.IsSwarm ? Address!.Address : IPAddress.Loopback), options.Value.RaftPort))
         {
             PublicEndPoint = Address!,
-            ConfigurationStorage = _memberList = new LiveMemberList(MembersFile),
-            ColdStart = bootstrap,
-            Announcer = discovery.IsSwarm && !recovering ? AnnounceOnceLoadedAsync : null,
             LoggerFactory = loggers,
-            RequestTimeout = s_raftRequestTimeout,
             ConnectTimeout = s_raftConnectTimeout,
             GracefulShutdownTimeout = s_raftShutdownTimeout,
             SslOptions = new SslOptions
@@ -326,7 +322,14 @@ public sealed partial class RaftClusterState
                 ClientOptions = ReplicaCredentials.ClientOptions(() => Credentials),
             },
         };
-        _raft = new RaftCluster(configuration) { AuditTrail = _log! };
+        _raft = new RaftCluster(configuration)
+        {
+            AuditTrail = _log!,
+            ConfigurationStorage = _memberList = new LiveMemberList(MembersFile),
+            ColdStart = bootstrap,
+            Announcer = discovery.IsSwarm && !recovering ? AnnounceOnceLoadedAsync : null,
+            RequestTimeout = s_raftRequestTimeout,
+        };
         _raft.LeaderChanged += (_, _) => NotifyChanged();
         await _raft.StartAsync(cancellationToken);
         membersLoaded.TrySetResult();
