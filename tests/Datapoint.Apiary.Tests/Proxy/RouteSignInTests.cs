@@ -118,6 +118,34 @@ public sealed class RouteSignInTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Fact]
+    public async Task A_sign_in_lasts_an_hour_then_apiary_asks_the_provider_again_silently()
+    {
+        var gate = new SignInGate(["admins"], SendIdentity: true, Convert.ToBase64String(new byte[32]));
+        var ended = RouteSignInCookie.Create(gate, new RouteIdentity("shop.example.com", _route.Id, "rita@example.com", "Rita Sousa", ["admins"], DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds()));
+
+        using var gated = await GetAsync("/cart", $"{RouteSignInCookie.Name(_route.Id)}={ended}", html: true);
+        using var started = await GetAsync(gated.Headers.Location!.ToString(), cookie: null);
+
+        Assert.Equal($"/.apiary/sign-in?route={_route.Id:N}&next=%2Fcart&silent=1", gated.Headers.Location?.ToString());
+        Assert.Contains("prompt=none", started.Headers.Location!.Query, StringComparison.Ordinal);
+        Assert.Equal(TimeSpan.FromHours(1), RouteSignInCookie.Lifetime);
+    }
+
+    [Fact]
+    public async Task A_silent_sign_in_the_provider_can_t_finish_asks_the_person()
+    {
+        var ended = RouteSignInCookie.Name(_route.Id) + "=ended";
+        using var gated = await GetAsync("/cart", ended, html: true);
+        using var started = await GetAsync(gated.Headers.Location!.ToString(), cookie: null);
+        var callback = _provider.Deny(started.Headers.Location!, "login_required");
+
+        using var response = await GetAsync(callback.PathAndQuery, Cookie(started, RouteSignInCookie.FlowName));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal($"/.apiary/sign-in?route={_route.Id:N}&next=%2Fcart", response.Headers.Location?.ToString());
+    }
+
     private async Task<string> SignInAsync(Dictionary<string, object?> claims, string next)
     {
         using var finished = await FinishAsync(claims, next);

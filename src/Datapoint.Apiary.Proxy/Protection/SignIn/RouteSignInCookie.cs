@@ -11,7 +11,11 @@ public static class RouteSignInCookie
     public const string Prefix = "__Host-apiary-sso-";
     public const string FlowName = Prefix + "flow";
     public const int MaximumGroups = 20;
-    public static readonly TimeSpan Lifetime = TimeSpan.FromHours(12);
+    /// <summary>How long a sign-in counts before Apiary asks the provider again, silently while the person is still signed in there.</summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
+
+    /// <summary>How long the browser keeps the cookie, past its lifetime, so Apiary knows to try a silent sign-in.</summary>
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(7);
 
     public static string Name(Guid routeId) => Prefix + routeId.ToString("N");
 

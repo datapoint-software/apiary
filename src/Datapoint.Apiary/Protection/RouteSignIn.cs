@@ -49,11 +49,11 @@ public sealed partial class RouteSignIn(
             return pages.SignInUnavailable(route);
         }
 
-        var flow = new RouteSignInFlow(route.Id, settings.Issuer, SecretTokens.New(), SecretTokens.New(), SecretTokens.New(), SsoSignIn.SafeNext(request.Query["next"].ToString()), time.GetUtcNow() + s_flowLifetime);
+        var flow = new RouteSignInFlow(route.Id, settings.Issuer, SecretTokens.New(), SecretTokens.New(), SecretTokens.New(), SsoSignIn.SafeNext(request.Query["next"].ToString()), time.GetUtcNow() + s_flowLifetime, request.Query["silent"] == "1");
         var sealedFlow = tokens.Seal(Purpose, JsonSerializer.SerializeToUtf8Bytes(flow, SsoHostJsonContext.Default.RouteSignInFlow));
         context.Response.Cookies.Append(RouteSignInCookie.FlowName, sealedFlow, Cookie(s_flowLifetime));
         context.Response.Headers.CacheControl = "no-store";
-        return Results.Redirect(SsoCodeExchange.AuthorizationUrl(endpoint, settings, RedirectUri(request), flow.State, flow.Nonce, flow.Verifier));
+        return Results.Redirect(SsoCodeExchange.AuthorizationUrl(endpoint, settings, RedirectUri(request), flow.State, flow.Nonce, flow.Verifier, flow.Silent));
     }
 
     private async Task<IResult> FinishAsync(HttpContext context)
@@ -77,6 +77,11 @@ public sealed partial class RouteSignIn(
     private async Task<IResult> SignInAsync(HttpContext context, Cluster.Routes.Route route, SignInGate gate, SsoSettings settings, RouteSignInFlow flow)
     {
         var request = context.Request;
+        if (flow.Silent && SsoCodeExchange.NeedsInteraction(request.Query))
+        {
+            return Results.Redirect($"{RouteExtrasGate.SignInPath}?route={route.Id:N}&next={Uri.EscapeDataString(flow.Next)}");
+        }
+
         if (exchange.IsProviderError(request.Query))
         {
             return pages.SignInFailed(route);
@@ -101,7 +106,7 @@ public sealed partial class RouteSignIn(
 
         var now = time.GetUtcNow();
         var identity = new RouteIdentity(route.Host, route.Id, claims.Email, claims.Name, RouteSignInCookie.Kept(gate, claims.Groups), (now + RouteSignInCookie.Lifetime).ToUnixTimeSeconds());
-        context.Response.Cookies.Append(RouteSignInCookie.Name(route.Id), RouteSignInCookie.Create(gate, identity), Cookie(RouteSignInCookie.Lifetime));
+        context.Response.Cookies.Append(RouteSignInCookie.Name(route.Id), RouteSignInCookie.Create(gate, identity), Cookie(RouteSignInCookie.KeptFor));
         context.Response.Headers.CacheControl = "no-store";
         return Results.Redirect(flow.Next);
     }

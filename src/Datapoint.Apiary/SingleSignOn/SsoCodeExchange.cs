@@ -15,7 +15,7 @@ public sealed partial class SsoCodeExchange(SsoProviders providers, ILogger<SsoC
     private const string ClientSecretPost = "client_secret_post";
     private const int MaximumLogged = 200;
 
-    public static string AuthorizationUrl(string endpoint, SsoSettings settings, string redirectUri, string state, string nonce, string verifier)
+    public static string AuthorizationUrl(string endpoint, SsoSettings settings, string redirectUri, string state, string nonce, string verifier, bool silent = false)
     {
         var query = QueryString.Create(new KeyValuePair<string, string?>[]
         {
@@ -28,6 +28,11 @@ public sealed partial class SsoCodeExchange(SsoProviders providers, ILogger<SsoC
             new("code_challenge", SecretTokens.Hash(verifier)),
             new("code_challenge_method", "S256"),
         });
+        if (silent)
+        {
+            query = query.Add("prompt", "none");
+        }
+
         var separator = endpoint.Contains('?', StringComparison.Ordinal) ? "&" : "?";
         return endpoint + separator + query.Value![1..];
     }
@@ -54,6 +59,10 @@ public sealed partial class SsoCodeExchange(SsoProviders providers, ILogger<SsoC
             return null;
         }
     }
+
+    /// <summary>Whether a silent sign-in (prompt=none) failed only because the provider wants to ask the person something.</summary>
+    public static bool NeedsInteraction(IQueryCollection query) =>
+        query["error"].ToString() is "login_required" or "interaction_required" or "consent_required" or "account_selection_required";
 
     public bool IsProviderError(IQueryCollection query)
     {

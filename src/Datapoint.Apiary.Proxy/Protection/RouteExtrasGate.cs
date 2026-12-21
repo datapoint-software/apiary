@@ -43,8 +43,8 @@ public sealed class RouteExtrasGate(PublicPages publicPages, CountryDatabase cou
         return extras.SignIn is { } gate ? SignIn(context, route, gate) : null;
     }
 
-    public static string SignInStart(Guid routeId, HttpRequest request) =>
-        $"{SignInPath}?route={routeId:N}&next={Uri.EscapeDataString(request.Path.Value + request.QueryString.Value)}";
+    public static string SignInStart(Guid routeId, HttpRequest request, bool silent = false) =>
+        $"{SignInPath}?route={routeId:N}&next={Uri.EscapeDataString(request.Path.Value + request.QueryString.Value)}{(silent ? "&silent=1" : "")}";
 
     private string? Refusal(HttpContext context, RouteExtras extras, ProtectionSnapshot snapshot, IPAddress? address)
     {
@@ -145,7 +145,7 @@ public sealed class RouteExtrasGate(PublicPages publicPages, CountryDatabase cou
 
     private IResult SignInNeeded(Route route, HttpRequest request) =>
         (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) && ProtectionPages.WantsHtml(request)
-            ? Results.Redirect(SignInStart(route.Id, request))
+            ? Results.Redirect(SignInStart(route.Id, request, request.Cookies.ContainsKey(RouteSignInCookie.Name(route.Id))))
             : publicPages.SignInRequired(route);
 
     private static bool Listed(IReadOnlyList<string> codes, string country)
