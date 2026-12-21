@@ -90,6 +90,7 @@ export class ExtrasDialog {
   private readonly api = inject(Api);
   protected readonly name = extraNames[this.data.kind];
   protected readonly callback = signInCallback(this.data.host);
+  protected readonly proxiesNote = this.data.hasTrustedProxies ? '' : 'No trusted proxies are set up, so a request another proxy forwards is refused by an allow list.';
   private readonly model = signal<ExtrasModel>(extrasModel(this.data.kind, this.data.extras));
   protected readonly extras = form(this.model, extrasRules);
   protected readonly isBlocked =
