@@ -30,6 +30,9 @@ const pages = [
   '/account/sessions',
 ];
 
+// Without transitions, so axe measures the colours a page settles on, not a button halfway through a fade.
+test.use({ reducedMotion: 'reduce' });
+
 const schemes = ['light', 'dark'] as const;
 
 for (const colorScheme of schemes) {
