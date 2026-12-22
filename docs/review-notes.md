@@ -142,11 +142,11 @@ Agreed on 2026-12-21 from the prototype (variant A, levels). Variant B, one swit
 - **Under attack without a majority** is a per-replica CLI switch, not replicated.
 - **Operators can set Off**, audited and flagged; stack labels can't set Off, exceptions or extras.
 - **Agents may change protection over MCP**, since MCP is only reachable from trusted networks; the risk that remains is in risks.md.
-- **The data protection officer's approval is assumed** for the design, with clients made aware under Datapoint's existing terms and conditions; the sign-off is recorded before release.
+- **The data protection officer signed off** on the design on 2026-12-21, with clients made aware under Datapoint's existing terms and conditions.
 - **Bans are batched Raft entries**, not gossip between replicas. Signatures change only with releases. Countries come from MMDB files read by Apiary's own reader.
 - **Datacenter networks come from an address list** of that kind, since Apiary ships no data. Without one, the protection is unavailable and the UI says so.
 - **Kestrel's stream reset limit isn't a setting:** it's set by an `AppContext` switch read at start, so it stays Kestrel's.
-- **Performance, measured before building** on an M3 Pro with .NET 10 and YARP 2.3.0: Standard adds about 0.5 µs of CPU per ordinary request, Strict 0.8 µs and Under attack 1.2 µs, well under 1% of a core at 10,000 requests a second; memory is fixed at about 60 MB per replica. The rules that keep it so: plans compiled when the state changes, the route found once per request, cheapest checks first, no allocation, lock or I/O for an ordinary request, linear-time regular expressions, failure counters updated only on failures, precomputed blocked responses, grouped events in a bounded ring, slow work in the background, batched bans, and failing open. Repeat the measurements on a Linux edge node with TLS before release.
+- **Performance, measured before building** on an M3 Pro with .NET 10 and YARP 2.3.0: Standard adds about 0.5 µs of CPU per ordinary request, Strict 0.8 µs and Under attack 1.2 µs, well under 1% of a core at 10,000 requests a second; memory is fixed at about 60 MB per replica. The rules that keep it so: plans compiled when the state changes, the route found once per request, cheapest checks first, no allocation, lock or I/O for an ordinary request, linear-time regular expressions, failure counters updated only on failures, precomputed blocked responses, grouped events in a bounded ring, slow work in the background, batched bans, and failing open. Repeated on a Linux edge node with TLS before `1.0.0-beta.7`, with no significant penalty.
 
 ## Security findings to resolve before 1.0
 
