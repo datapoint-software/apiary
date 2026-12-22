@@ -177,6 +177,52 @@ public sealed partial class ProtectionTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(RuleAction.Block, false, HttpStatusCode.Forbidden)]
+    [InlineData(RuleAction.Block, true, HttpStatusCode.OK)]
+    [InlineData(RuleAction.Challenge, false, HttpStatusCode.Forbidden)]
+    public async Task A_rule_acts_on_what_it_matches_unless_it_only_logs(RuleAction action, bool monitor, HttpStatusCode expected)
+    {
+        await _app.SeedAsync(new ClusterProtectionSaved(s_enforcing), new RouteSaved(RouteTo(_web)), new ProtectionRuleSaved(ARule(action, monitor)));
+
+        using var matched = await GetAsync("/export/all", ("User-Agent", Browser), ("Accept", "text/html"));
+        using var other = await GetAsync("/", ("User-Agent", Browser), ("Accept", "text/html"));
+
+        Assert.Equal((expected, HttpStatusCode.OK), (matched.StatusCode, other.StatusCode));
+    }
+
+    [Fact]
+    public async Task A_rule_that_bans_blocks_the_address_everywhere()
+    {
+        await _app.SeedAsync(new ClusterProtectionSaved(s_enforcing), new RouteSaved(RouteTo(_web)), new ProtectionRuleSaved(ARule(RuleAction.Ban, monitor: false)));
+
+        using var matched = await GetAsync("/export");
+        using var after = await GetAsync("/");
+
+        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden), (matched.StatusCode, after.StatusCode));
+    }
+
+    [Fact]
+    public async Task An_exception_lets_one_path_skip_a_rule()
+    {
+        var route = RouteTo(_web);
+        var rule = ARule(RuleAction.Block, monitor: false);
+        var exemption = new ProtectionExemption(Guid.NewGuid(), ExceptionKind.Path, "/export/public", null, ProtectionExemption.RulePrefix + rule.Id, "Public export", DateTimeOffset.UtcNow, null);
+        await _app.SeedAsync(
+            new ClusterProtectionSaved(s_enforcing),
+            new RouteSaved(route),
+            new ProtectionRuleSaved(rule),
+            new RouteProtectionSaved(route.Id, new RouteProtection { Exceptions = [exemption] }));
+
+        using var allowed = await GetAsync("/export/public");
+        using var blocked = await GetAsync("/export/private");
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Forbidden), (allowed.StatusCode, blocked.StatusCode));
+    }
+
+    private static ProtectionRule ARule(RuleAction action, bool monitor) =>
+        new(Guid.NewGuid(), "Export", null, null, RulePathMode.Prefix, "/export", null, null, action, monitor, null, DateTimeOffset.UtcNow, null);
+
     private static Route RouteTo(Backend backend) =>
         ARoute(host: "shop.example.com") with { Targets = [new RouteTarget(backend.Address.ToString(), backend.Port, 100)] };
 
