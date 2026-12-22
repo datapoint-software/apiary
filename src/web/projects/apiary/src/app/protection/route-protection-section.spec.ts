@@ -54,6 +54,29 @@ describe('RouteProtectionSection', () => {
     expect(request.request.body).toEqual({ routeId: 'route-1', protection: 'cookies', on: true, note: null });
   });
 
+  it('keeps the single protections open while a change reloads them', async () => {
+    const { fixture, backend } = await render(aRouteProtection());
+    const details = (fixture.nativeElement as HTMLElement).querySelector('details');
+
+    choose(byRole<HTMLSelectElement>(fixture, 'combobox', 'Setting for Cookie hardening'), 'on');
+    (await nextRequest(backend, '/api/protection/set-override')).flush(null);
+    await nextRequest(backend, '/api/protection/get-route');
+    fixture.detectChanges();
+
+    expect(details).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('details')).toBe(details);
+  });
+
+  it('shows nothing of the previous route while another loads', async () => {
+    const { fixture, backend } = await render(aRouteProtection());
+
+    fixture.componentRef.setInput('routeId', 'route-2');
+    fixture.detectChanges();
+    await nextRequest(backend, '/api/protection/get-route');
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('details')).toBeNull();
+  });
+
   it('keeps the route’s mode when its level changes', async () => {
     const { fixture, backend } = await render(aRouteProtection({ ownMode: 'monitor' }));
 

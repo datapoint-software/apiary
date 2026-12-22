@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Banner, Button, I18n, Status, TranslatePipe, Tone } from '@datapoint/apiary-ui';
 import { Api } from '../api/api';
@@ -25,6 +25,11 @@ interface ProtectionRow {
   readonly on: boolean;
   readonly choice: OverrideChoice;
   readonly note: string | null;
+}
+
+interface LoadedView {
+  readonly routeId: string | undefined;
+  readonly view: RouteProtectionView | undefined;
 }
 
 function choiceOf(state: ProtectionStateView): OverrideChoice {
@@ -66,7 +71,10 @@ export class RouteProtectionSection {
   protected readonly rules = httpResource<ProtectionRuleView[]>(() => (this.routeId() ? this.api.query('protection.list-rules') : undefined), {
     defaultValue: [],
   });
-  protected readonly view = computed(() => (this.protection.hasValue() ? this.protection.value() : undefined));
+  protected readonly view = linkedSignal<LoadedView, RouteProtectionView | undefined>({
+    source: () => ({ routeId: this.routeId(), view: this.protection.hasValue() ? this.protection.value() : undefined }),
+    computation: ({ routeId, view }, previous) => view ?? (previous?.source.routeId === routeId ? previous?.value : undefined),
+  });
   protected readonly tone = computed<Tone>(() => {
     const view = this.view();
     return view ? levelTone(view.level, view.mode) : 'off';
