@@ -1,5 +1,6 @@
 import {
   BanView,
+  ProtectionRuleView,
   ProtectionView,
   RouteExtrasView,
   RouteProtectionSummary,
@@ -106,6 +107,25 @@ export function aBan(overrides: Partial<BanView> = {}): BanView {
     until: '2026-11-04T12:15:00Z',
     by: null,
     note: null,
+    ...overrides,
+  };
+}
+
+export function aProtectionRule(overrides: Partial<ProtectionRuleView> = {}): ProtectionRuleView {
+  return {
+    id: 'rule-1',
+    name: 'Block the export',
+    projectId: null,
+    method: null,
+    pathMode: 'prefix',
+    path: '/export',
+    header: null,
+    headerValue: null,
+    action: 'block',
+    monitor: true,
+    until: null,
+    at: '2026-11-04T11:00:00Z',
+    by: 'ana@example.com',
     ...overrides,
   };
 }
