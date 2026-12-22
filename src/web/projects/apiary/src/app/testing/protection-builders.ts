@@ -1,4 +1,5 @@
 import {
+  AddressListView,
   BanView,
   ProtectionRuleView,
   ProtectionView,
@@ -6,6 +7,7 @@ import {
   RouteProtectionSummary,
   RouteProtectionView,
   SecurityEventView,
+  UnderAttack,
 } from '../api/models';
 
 export function aProtectionView(overrides: Partial<ProtectionView> = {}): ProtectionView {
@@ -129,3 +131,20 @@ export function aProtectionRule(overrides: Partial<ProtectionRuleView> = {}): Pr
     ...overrides,
   };
 }
+
+export function anAddressList(overrides: Partial<AddressListView> = {}): AddressListView {
+  return {
+    id: 'list-1',
+    name: 'Tor exits',
+    url: 'https://lists.example.com/tor.txt',
+    purpose: 'flag',
+    at: '2026-11-04T11:00:00Z',
+    by: 'ana@example.com',
+    loadedAt: '2026-11-04T11:05:00Z',
+    entries: 1200,
+    error: null,
+    ...overrides,
+  };
+}
+
+export const anAttack: UnderAttack = { at: '2026-11-04T11:00:00Z', until: '2999-12-31T12:30:00Z', by: 'ana@example.com' };

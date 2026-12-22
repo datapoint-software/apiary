@@ -10,7 +10,7 @@ import { AcceptingConfirmer } from '../testing/accepting-confirmer';
 import { answerClusterStatus, nextRequest } from '../testing/backend';
 import { ClosingDialog } from '../testing/closing-dialog';
 import { byLabel, byRole, choose, settle, textOf } from '../testing/dom';
-import { aRouteProtection, noExtras } from '../testing/protection-builders';
+import { aRouteProtection, anAttack, noExtras } from '../testing/protection-builders';
 import { RouteProtectionSection } from './route-protection-section';
 
 interface Rendered {
@@ -84,6 +84,24 @@ describe('RouteProtectionSection', () => {
     const request = await nextRequest(backend, '/api/protection/set-route');
 
     expect(request.request.body).toEqual({ routeId: 'route-1', level: 'strict', mode: 'monitor' });
+  });
+
+  it('keeps the route’s level when its mode changes', async () => {
+    const { fixture, backend } = await render(aRouteProtection({ ownLevel: 'basic' }));
+
+    choose(byLabel<HTMLSelectElement>(fixture, 'When a request matches'), 'monitor');
+    const request = await nextRequest(backend, '/api/protection/set-route');
+
+    expect(request.request.body).toEqual({ routeId: 'route-1', level: 'basic', mode: 'monitor' });
+  });
+
+  it('ends Under attack on the route', async () => {
+    const { fixture, backend } = await render(aRouteProtection({ attack: anAttack }));
+
+    byRole(fixture, 'button', 'End now').click();
+    const request = await nextRequest(backend, '/api/protection/end-attack');
+
+    expect(request.request.body).toEqual({ scope: 'route', id: 'route-1' });
   });
 
   it('locks the level a stack sets', async () => {
