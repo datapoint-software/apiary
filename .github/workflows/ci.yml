@@ -36,7 +36,7 @@ jobs:
         with:
           name: server-coverage
           path: TestResults/*.cobertura.xml
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         if: ${{ !cancelled() }}
         with:
           files: TestResults/*.cobertura.xml
@@ -66,7 +66,7 @@ jobs:
       - run: npx ng test apiary-ui --watch=false --coverage
       - run: npx ng test apiary --watch=false --coverage
       - run: npm run build
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         if: ${{ !cancelled() }}
         with:
           files: src/web/coverage/apiary-ui/clover.xml,src/web/coverage/apiary/clover.xml
